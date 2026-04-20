@@ -12,6 +12,7 @@
     "@ai-sdk/openai": "^3.0.53",
     "@openuidev/react-lang": "^0.2.3",
     "@openuidev/react-ui": "^0.11.3",
+    "@prisma/adapter-pg": "^7.7.0",
     "@prisma/client": "^7.7.0",
     "@radix-ui/react-slot": "^1.2.4",
     "ai": "^6.0.168",
