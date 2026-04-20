@@ -70,7 +70,8 @@ function applyValidationRules(
         const year = parseInt(val.substring(6, 10));
         const month = parseInt(val.substring(10, 12));
         const day = parseInt(val.substring(12, 14));
-        return year >= 1900 && year <= 2026 &&
+        const currentYear = new Date().getFullYear();
+        return year >= 1900 && year <= currentYear &&
                month >= 1 && month <= 12 &&
                day >= 1 && day <= 31;
       }, '身份证号格式无效');
@@ -282,7 +283,8 @@ function serializeZodString(zodString: z.ZodString): string {
     const year = parseInt(val.substring(6, 10));
     const month = parseInt(val.substring(10, 12));
     const day = parseInt(val.substring(12, 14));
-    return year >= 1900 && year <= 2026 &&
+    const currentYear = new Date().getFullYear();
+    return year >= 1900 && year <= currentYear &&
            month >= 1 && month <= 12 &&
            day >= 1 && day <= 31;
   }, '身份证号格式无效')`;
