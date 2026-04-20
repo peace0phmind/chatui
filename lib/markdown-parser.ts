@@ -95,7 +95,7 @@ function extractFlowMeta(tokens: marked.Token[]): {
   // 流程元信息：查找"流程元信息"章节
   const metaSection = findSection(tokens, '流程元信息');
   if (!metaSection) {
-    throw new Error('Missing flow metadata section');
+    throw new Error(`Missing flow metadata section in flow "${name || 'unknown'}"`);
   }
 
   // 解析元信息字段
@@ -159,7 +159,7 @@ function extractNodes(tokens: marked.Token[]): NodeConfig[] {
   // 查找"节点定义"章节
   const nodeDefStart = findHeadingIndex(tokens, '节点定义');
   if (nodeDefStart === -1) {
-    throw new Error('Missing node definitions section');
+    throw new Error('Missing "节点定义" section - check markdown structure');
   }
 
   // 提取所有三级标题(节点名称)
@@ -213,10 +213,10 @@ function collectNodeTokens(tokens: marked.Token[], startIndex: number): marked.T
  */
 function parseNodeDetail(nodeName: string, tokens: marked.Token[]): NodeConfig {
   // 提取节点ID
-  const nodeId = extractNodeId(tokens);
+  const nodeId = extractNodeId(tokens, nodeName);
 
   // 提取组件名称
-  const component = extractComponent(tokens);
+  const component = extractComponent(tokens, nodeName);
 
   // 提取触发条件(条件节点)
   const triggerCondition = extractTriggerCondition(tokens);
@@ -244,7 +244,7 @@ function parseNodeDetail(nodeName: string, tokens: marked.Token[]): NodeConfig {
 /**
  * 提取节点ID
  */
-function extractNodeId(tokens: marked.Token[]): string {
+function extractNodeId(tokens: marked.Token[], nodeName?: string): string {
   for (const token of tokens) {
     if (token.type === 'paragraph') {
       const text = getText(token);
@@ -254,13 +254,13 @@ function extractNodeId(tokens: marked.Token[]): string {
       }
     }
   }
-  throw new Error('Missing nodeId');
+  throw new Error(`Missing nodeId in node "${nodeName || 'unknown'}" - check node definition format`);
 }
 
 /**
  * 提取组件名称
  */
-function extractComponent(tokens: marked.Token[]): string {
+function extractComponent(tokens: marked.Token[], nodeName?: string): string {
   for (const token of tokens) {
     if (token.type === 'paragraph') {
       const text = getText(token);
@@ -270,7 +270,7 @@ function extractComponent(tokens: marked.Token[]): string {
       }
     }
   }
-  throw new Error('Missing component name');
+  throw new Error(`Missing component name in node "${nodeName || 'unknown'}" - check node definition`);
 }
 
 /**
