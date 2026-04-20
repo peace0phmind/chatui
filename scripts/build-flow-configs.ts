@@ -126,8 +126,8 @@ function processMarkdownFile(markdownPath: string): string[] {
     const library = generateFlowLibrary(flowConfig);
     const systemPrompt = generateSystemPrompt(flowConfig, library);
     const libraryCode = exportLibraryAsCode(flowConfig, library);
-    const libraryPath = join(outputDir, `${flowId}-library.ts`);
-    writeFileSync(libraryPath, libraryCode);
+    const libraryPath = join(outputDir, `${flowId}-library.tsx`);
+    writeFileSync(libraryPath, libraryCode, 'utf8');
     console.log(`   ✅ Library written to ${libraryPath}`);
 
     // Step 4: 生成System Prompt（独立文件）

@@ -86,7 +86,7 @@ export function generateFlowLibrary(flowConfig: FlowConfig): Library {
 }
 
 /**
- * 生成OpenUI System Prompt
+ * 生成OpenUI System Prompt（包含OpenUI Lang语法说明）
  * @param flowConfig 流程配置
  * @param library OpenUI Library对象
  * @returns System Prompt字符串
@@ -95,14 +95,29 @@ export function generateSystemPrompt(
   flowConfig: FlowConfig,
   library: Library
 ): string {
-  // 从library提取组件签名（library.components是Record，需要Object.values）
+  // 简化版本：只列出组件名称和描述
   const componentSignatures = Object.values(library.components).map(comp => {
-    return `- ${comp.name}: ${comp.description}`;
+    return `- **${comp.name}**: ${comp.description}`;
   }).join('\n');
 
-  // 构建System Prompt
+  // 构建简单的System Prompt（包含OpenUI Lang语法说明）
   const systemPrompt = `
 你是一个业务流程助手，帮助用户完成${flowConfig.name}。
+
+## OpenUI Lang语法说明
+
+你必须使用OpenUI Lang格式输出UI组件。语法是XML风格的标签：
+
+**格式**：<ComponentName prop1="value1" prop2="value2"></ComponentName>
+
+**示例**：
+<IdentityForm name="张三" idNumber="320106195603150123"></IdentityForm>
+
+**规则**：
+1. 组件名称大写开头
+2. Props用双引号
+3. 必须有结束标签</ComponentName>
+4. 必填字段必须提供值
 
 ## 可用组件
 
@@ -110,22 +125,16 @@ ${componentSignatures}
 
 ## 流程节点
 
-当前流程包含以下节点：
 ${flowConfig.nodes.map(node => `- ${node.nodeName} (${node.nodeId})`).join('\n')}
 
-## 工作流程
+## 你的任务
 
-1. 根据当前节点，使用合适的组件渲染UI
-2. 收集用户输入，验证数据有效性
-3. 根据规则配置，决定下一步节点
-4. 生成新的UI组件，继续流程
+当用户开始流程时，你应该：
+1. 输出第一个节点的组件（用OpenUI Lang格式）
+2. 例如：用户说"我想申请养老金"，你应该输出：
+   <IdentityForm></IdentityForm>
 
-## 规则
-
-- 必须使用上述组件渲染UI
-- 所有用户输入必须符合Zod schema定义
-- 遵循流程节点顺序和条件分支规则
-- 提供清晰的用户引导和错误提示
+记住：必须输出OpenUI Lang格式的组件，不要输出普通文本！
 `;
 
   return systemPrompt;
@@ -150,8 +159,12 @@ export function exportLibraryAsCode(
   code += `import { z } from 'zod';\n`;
   code += `import { ${toPascalCase(flowId)}Schemas } from './${flowId}-schemas';\n\n`;
 
-  // 导出组件定义（占位符）
-  code += `// Component definitions (placeholders - Phase 4 will implement actual renderers)\n`;
+  // Import OpenUI built-in components (all exported from main package)
+  code += `// Import OpenUI built-in components\n`;
+  code += `import { Card, Input, FormControl, Label, Select, TextArea, Button } from '@openuidev/react-ui';\n\n`;
+
+  // 导出组件定义（使用OpenUI内置组件）
+  code += `// Component definitions using OpenUI built-in components\n`;
   for (const node of flowConfig.nodes) {
     if (node.fields.length > 0) {
       const compName = node.component;
@@ -162,8 +175,31 @@ export function exportLibraryAsCode(
       code += `  props: ${toPascalCase(flowId)}Schemas['${node.nodeId}'],\n`;
       code += `  description: '${rendererInfo.description}',\n`;
       code += `  component: ({ props, renderNode }) => {\n`;
-      code += `    // Placeholder renderer - Phase 4 will replace\n`;
-      code += `    return { type: 'placeholder', component: '${compName}', props };\n`;
+
+      // Generate actual component using OpenUI built-in components
+      code += `    return (\n`;
+      code += `      <Card>\n`;
+
+      // Add form fields based on node.fields
+      for (const field of node.fields) {
+        code += `        <FormControl>\n`;
+        code += `          <Label>${field.description}</Label>\n`; // Use description as label
+
+        // Use appropriate OpenUI component based on field.type
+        if (field.type === 'string' && field.description.includes('理由')) {
+          code += `          <TextArea placeholder="请输入${field.description}" />\n`;
+        } else if (field.type === 'file') {
+          code += `          <Input type="file" placeholder="请上传${field.description}" />\n`;
+        } else {
+          code += `          <Input placeholder="请输入${field.description}" />\n`;
+        }
+
+        code += `        </FormControl>\n`;
+      }
+
+      code += `        <Button>下一步</Button>\n`;
+      code += `      </Card>\n`;
+      code += `    );\n`;
       code += `  }\n`;
       code += `});\n\n`;
     }
