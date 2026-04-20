@@ -44,3 +44,10 @@ next-env.d.ts
 /lib/generated/prisma
 .env
 .superpowers
+
+# Auto-generated files (regenerate with bun run build:flows)
+generated/flow-configs/*.ts
+generated/test-*.ts
+
+# Keep README
+!generated/flow-configs/README.md
