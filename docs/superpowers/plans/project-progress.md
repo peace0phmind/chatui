@@ -119,18 +119,26 @@
 **预计用时**: 3-5天
 **依赖**: Phase 3完成
 
+**准备状态**: ✅ 详细Task文档已创建（2026-04-20）
+
 **主要任务**:
-1. 创建IdentityForm组件
-2. 创建BasicInfoForm组件
-3. 创建FileUploader组件
-4. 创建OpenUI Library对象
-5. 生成System Prompt
+1. 创建IdentityForm组件（[task1-identity-form.md](./phase4/task1-identity-form.md)）
+2. 创建BasicInfoForm组件（[task2-basic-info-form.md](./phase4/task2-basic-info-form.md)）
+3. 创建FileUploader组件（[task3-file-uploader.md](./phase4/task3-file-uploader.md)）
+4. 创建OpenUI Library对象（[task4-create-library.md](./phase4/task4-create-library.md)）
+5. 生成System Prompt（[task5-system-prompt.md](./phase4/task5-system-prompt.md)）
 
 **预期成果**:
-- IdentityForm、BasicInfoForm、FileUploader组件
-- OpenUI Library对象
-- System Prompt文件
-- 组件使用示例
+- IdentityForm、BasicInfoForm、FileUploader组件（OpenUI定义 + Shadcn UI渲染器）
+- OpenUI Library对象（chatuiLibrary）
+- System Prompt文件（txt + ts模块）
+- Prompt生成脚本
+- 完整测试覆盖（10+测试文件）
+
+**关键文档**:
+- Phase 4主索引: [phase4/index.md](./phase4/index.md)
+- OpenUI组件定义分析: [OpenUI-component-definition-analysis.md](../../references/OpenUI-component-definition-analysis.md)
+- Zod Schema参考: [data-model.md](../../specs/data-model.md)
 
 ---
 
@@ -307,6 +315,7 @@
 ## 更新日志
 
 - **2026-04-20**: Phase 1完成（100%），创建Phase 2-8实施计划文档，创建总体进度跟踪文档
+- **2026-04-20**: 创建Phase 4详细Task文档（5个task文件 + index更新），详细组件代码和测试步骤
 
 ---
 
