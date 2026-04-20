@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 
 import { join, basename, extname } from 'path';
 import { parseFlowMarkdown } from '../lib/markdown-parser';
 import { generateFlowSchemas, exportSchemasAsCode } from '../lib/zod-generator';
-import { generateFlowLibrary, generateSystemPrompt, exportLibraryAsCode } from '../lib/openui-generator';
+import { generateFlowLibrary, generateSystemPrompt, exportLibraryAsCode, exportSystemPromptAsCode } from '../lib/openui-generator';
 import type { FlowConfig } from '../lib/markdown-parser';
 
 /**
@@ -44,19 +44,23 @@ function toPascalCase(str: string): string {
  * @param flowConfig 流程配置
  * @param schemaPath Schema文件路径
  * @param libraryPath Library文件路径
+ * @param promptPath System Prompt文件路径
  * @returns TypeScript代码
  */
 function generateFlowConfigModule(
   flowConfig: FlowConfig,
   schemaPath: string,
-  libraryPath: string
+  libraryPath: string,
+  promptPath: string
 ): string {
   const flowId = flowConfig.id;
   const schemaModuleName = basename(schemaPath, '.ts');
   const libraryModuleName = basename(libraryPath, '.ts');
+  const promptModuleName = basename(promptPath, '.ts');
 
   return `import { ${toPascalCase(flowId)}Schemas } from './${schemaModuleName}';
-import { ${toPascalCase(flowId)}Library, ${toPascalCase(flowId)}SystemPrompt } from './${libraryModuleName}';
+import { ${toPascalCase(flowId)}Library } from './${libraryModuleName}';
+import { ${toPascalCase(flowId)}SystemPrompt } from './${promptModuleName}';
 import type { Library } from '@openuidev/react-lang';
 
 /**
@@ -117,23 +121,30 @@ function processMarkdownFile(markdownPath: string): string[] {
     writeFileSync(schemaPath, schemaCode);
     console.log(`   ✅ Schemas written to ${schemaPath}`);
 
-    // Step 3: 生成OpenUI Library
-    console.log('   [3/4] Generating OpenUI Library...');
+    // Step 3: 生成OpenUI Library和System Prompt
+    console.log('   [3/5] Generating OpenUI Library...');
     const library = generateFlowLibrary(flowConfig);
     const systemPrompt = generateSystemPrompt(flowConfig, library);
-    const libraryCode = exportLibraryAsCode(flowConfig, library, systemPrompt);
+    const libraryCode = exportLibraryAsCode(flowConfig, library);
     const libraryPath = join(outputDir, `${flowId}-library.ts`);
     writeFileSync(libraryPath, libraryCode);
     console.log(`   ✅ Library written to ${libraryPath}`);
 
-    // Step 4: 生成Flow配置汇总
-    console.log('   [4/4] Generating flow config summary...');
+    // Step 4: 生成System Prompt（独立文件）
+    console.log('   [4/5] Generating System Prompt...');
+    const promptCode = exportSystemPromptAsCode(flowConfig, systemPrompt);
+    const promptPath = join(outputDir, `${flowId}-prompt.ts`);
+    writeFileSync(promptPath, promptCode);
+    console.log(`   ✅ System Prompt written to ${promptPath}`);
+
+    // Step 5: 生成Flow配置汇总
+    console.log('   [5/5] Generating flow config summary...');
     const flowConfigPath = join(outputDir, `${flowId}.ts`);
-    const flowConfigCode = generateFlowConfigModule(flowConfig, schemaPath, libraryPath);
+    const flowConfigCode = generateFlowConfigModule(flowConfig, schemaPath, libraryPath, promptPath);
     writeFileSync(flowConfigPath, flowConfigCode);
     console.log(`   ✅ Flow config written to ${flowConfigPath}`);
 
-    return [schemaPath, libraryPath, flowConfigPath];
+    return [schemaPath, libraryPath, promptPath, flowConfigPath];
   } catch (error) {
     console.error(`   ❌ Error processing ${markdownPath}:`, error);
     return [];

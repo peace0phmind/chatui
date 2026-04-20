@@ -2,15 +2,27 @@
 
 import { useChat } from '@ai-sdk/react';
 import { Renderer } from '@openuidev/react-lang';
-import { PensionApplicationLibrary } from '@/generated/flow-configs';
+import { PensionApplicationLibrary } from '@/generated/flow-configs/pension-application-library';
+import { useState } from 'react';
+import { DefaultChatTransport } from 'ai';
 
 export default function PensionApplicationPage() {
-  const { messages, input, handleInputChange, handleSubmit, isLoading, error } = useChat({
-    api: '/api/chat',
+  const [input, setInput] = useState('');
+  const { messages, sendMessage, status, error, regenerate } = useChat({
+    transport: new DefaultChatTransport({
+      api: '/api/chat',
+    }),
   });
 
-  // Ensure input has a default value
-  const currentInput = input || '';
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (input.trim()) {
+      sendMessage({ text: input });
+      setInput('');
+    }
+  };
+
+  const isLoading = status === 'streaming' || status === 'submitted';
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -27,13 +39,11 @@ export default function PensionApplicationPage() {
         {/* Messages */}
         <div className="space-y-4 mb-4">
           {messages.map((message) => {
-            // Extract text content from message
-            const textContent = typeof message.content === 'string'
-              ? message.content
-              : message.content
-                  .filter((part: any) => part.type === 'text')
-                  .map((part: any) => part.text)
-                  .join('');
+            // Extract text content from message parts
+            const textContent = message.parts
+              .filter((part: any) => part.type === 'text')
+              .map((part: any) => part.text)
+              .join('');
 
             return (
               <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -69,6 +79,12 @@ export default function PensionApplicationPage() {
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
             <p className="text-red-800 text-sm">{error.message}</p>
+            <button
+              onClick={() => regenerate()}
+              className="mt-2 text-sm text-red-600 hover:text-red-800 underline"
+            >
+              重试
+            </button>
           </div>
         )}
       </div>
@@ -79,15 +95,15 @@ export default function PensionApplicationPage() {
           <div className="flex space-x-4">
             <input
               type="text"
-              value={currentInput}
-              onChange={handleInputChange}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
               placeholder="请输入您的回答..."
               className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              disabled={isLoading}
+              disabled={isLoading || status !== 'ready'}
             />
             <button
               type="submit"
-              disabled={isLoading || !currentInput.trim()}
+              disabled={isLoading || !input.trim() || status !== 'ready'}
               className="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 text-white font-medium px-6 py-2 rounded-lg transition-colors"
             >
               发送

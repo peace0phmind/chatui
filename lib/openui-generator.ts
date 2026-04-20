@@ -178,10 +178,24 @@ export function exportLibraryAsCode(
     }
   }
   code += `  ]\n`;
-  code += `});\n\n`;
+  code += `});\n`;
 
-  // 导出System Prompt
-  code += `export const ${toPascalCase(flowId)}SystemPrompt = \`${escapeTemplateLiteral(systemPrompt)}\`;\n`;
+  return code;
+}
+
+/**
+ * 将生成的System Prompt导出为独立的TypeScript文件
+ * @param flowConfig 流程配置
+ * @param systemPrompt System Prompt
+ * @returns TypeScript代码字符串
+ */
+export function exportSystemPromptAsCode(
+  flowConfig: FlowConfig,
+  systemPrompt: string
+): string {
+  const flowId = flowConfig.id;
+
+  let code = `export const ${toPascalCase(flowId)}SystemPrompt = \`${escapeTemplateLiteral(systemPrompt)}\`;\n`;
 
   return code;
 }
