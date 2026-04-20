@@ -11,12 +11,12 @@ datasource db {
 
 // 流程会话表
 model FlowSession {
-  id             String    @id @default(uuid())
-  sessionId      String    @unique @map("session_id")
-  flowId         String    @map("flow_id")
-  currentNode    String    @map("current_node")
+  id             String    @id @default(uuid()) @db.Uuid
+  sessionId      String    @unique @map("session_id") @db.VarChar(255)
+  flowId         String    @map("flow_id") @db.VarChar(255)
+  currentNode    String    @map("current_node") @db.VarChar(255)
   completedNodes String[]  @default([]) @map("completed_nodes")
-  status         String    @default("in-progress")
+  status         String    @default("in-progress") @db.VarChar(50)
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
   completedAt    DateTime? @map("completed_at")
@@ -24,18 +24,18 @@ model FlowSession {
   // 关联关系
   flowData      FlowData[]
   uploadedFiles UploadedFile[]
-  flowHistory   FlowHistory[]
+  // flowHistory FlowHistory[] -- 已移除（FlowHistory无外键，独立持久化）
 
   @@map("flow_sessions")
 }
 
 // 流程数据表
 model FlowData {
-  id               String   @id @default(uuid())
-  sessionId        String   @map("session_id")
-  nodeId           String   @map("node_id")
+  id               String   @id @default(uuid()) @db.Uuid
+  sessionId        String   @map("session_id") @db.VarChar(255)
+  nodeId           String   @map("node_id") @db.VarChar(255)
   data             Json // PostgreSQL JSONB
-  validationStatus String   @default("pending") @map("validation_status")
+  validationStatus String   @default("pending") @map("validation_status") @db.VarChar(50)
   createdAt        DateTime @default(now()) @map("created_at")
 
   // 关联关系
@@ -47,12 +47,12 @@ model FlowData {
 
 // 上传文件表
 model UploadedFile {
-  id         String   @id @default(uuid())
-  sessionId  String   @map("session_id")
-  nodeId     String   @map("node_id")
-  fileName   String   @map("file_name")
+  id         String   @id @default(uuid()) @db.Uuid
+  sessionId  String   @map("session_id") @db.VarChar(255)
+  nodeId     String   @map("node_id") @db.VarChar(255)
+  fileName   String   @map("file_name") @db.VarChar(255)
   fileUrl    String   @map("file_url")
-  fileType   String   @map("file_type")
+  fileType   String   @map("file_type") @db.VarChar(50)
   fileSize   Int      @map("file_size")
   uploadedAt DateTime @default(now()) @map("uploaded_at")
 
@@ -63,17 +63,17 @@ model UploadedFile {
   @@map("uploaded_files")
 }
 
-// 流程历史记录表
+// 流程历史记录表（无外键约束，独立持久化）
 model FlowHistory {
-  id        String   @id @default(uuid())
-  sessionId String   @map("session_id")
-  flowId    String   @map("flow_id")
-  status    String
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @map("session_id") @db.VarChar(255)
+  flowId    String   @map("flow_id") @db.VarChar(255)
+  status    String   @db.VarChar(50)
   data      Json // PostgreSQL JSONB
   createdAt DateTime @default(now()) @map("created_at")
 
-  // 关联关系
-  session FlowSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+  // 无外键关联关系（规范要求：独立持久化，不受session删除影响）
+  // session FlowSession @relation(...) -- 已移除
 
   @@map("flow_history")
 }

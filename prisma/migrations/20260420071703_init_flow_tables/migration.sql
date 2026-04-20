@@ -1,11 +1,11 @@
 -- CreateTable
 CREATE TABLE "flow_sessions" (
-    "id" TEXT NOT NULL,
-    "session_id" TEXT NOT NULL,
-    "flow_id" TEXT NOT NULL,
-    "current_node" TEXT NOT NULL,
+    "id" UUID NOT NULL,
+    "session_id" VARCHAR(255) NOT NULL,
+    "flow_id" VARCHAR(255) NOT NULL,
+    "current_node" VARCHAR(255) NOT NULL,
     "completed_nodes" TEXT[] DEFAULT ARRAY[]::TEXT[],
-    "status" TEXT NOT NULL DEFAULT 'in-progress',
+    "status" VARCHAR(50) NOT NULL DEFAULT 'in-progress',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
     "completed_at" TIMESTAMP(3),
@@ -15,11 +15,11 @@ CREATE TABLE "flow_sessions" (
 
 -- CreateTable
 CREATE TABLE "flow_data" (
-    "id" TEXT NOT NULL,
-    "session_id" TEXT NOT NULL,
-    "node_id" TEXT NOT NULL,
+    "id" UUID NOT NULL,
+    "session_id" VARCHAR(255) NOT NULL,
+    "node_id" VARCHAR(255) NOT NULL,
     "data" JSONB NOT NULL,
-    "validation_status" TEXT NOT NULL DEFAULT 'pending',
+    "validation_status" VARCHAR(50) NOT NULL DEFAULT 'pending',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "flow_data_pkey" PRIMARY KEY ("id")
@@ -27,12 +27,12 @@ CREATE TABLE "flow_data" (
 
 -- CreateTable
 CREATE TABLE "uploaded_files" (
-    "id" TEXT NOT NULL,
-    "session_id" TEXT NOT NULL,
-    "node_id" TEXT NOT NULL,
-    "file_name" TEXT NOT NULL,
+    "id" UUID NOT NULL,
+    "session_id" VARCHAR(255) NOT NULL,
+    "node_id" VARCHAR(255) NOT NULL,
+    "file_name" VARCHAR(255) NOT NULL,
     "file_url" TEXT NOT NULL,
-    "file_type" TEXT NOT NULL,
+    "file_type" VARCHAR(50) NOT NULL,
     "file_size" INTEGER NOT NULL,
     "uploaded_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -41,10 +41,10 @@ CREATE TABLE "uploaded_files" (
 
 -- CreateTable
 CREATE TABLE "flow_history" (
-    "id" TEXT NOT NULL,
-    "session_id" TEXT NOT NULL,
-    "flow_id" TEXT NOT NULL,
-    "status" TEXT NOT NULL,
+    "id" UUID NOT NULL,
+    "session_id" VARCHAR(255) NOT NULL,
+    "flow_id" VARCHAR(255) NOT NULL,
+    "status" VARCHAR(50) NOT NULL,
     "data" JSONB NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -65,6 +65,3 @@ ALTER TABLE "flow_data" ADD CONSTRAINT "flow_data_session_id_fkey" FOREIGN KEY (
 
 -- AddForeignKey
 ALTER TABLE "uploaded_files" ADD CONSTRAINT "uploaded_files_session_id_fkey" FOREIGN KEY ("session_id") REFERENCES "flow_sessions"("session_id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "flow_history" ADD CONSTRAINT "flow_history_session_id_fkey" FOREIGN KEY ("session_id") REFERENCES "flow_sessions"("session_id") ON DELETE CASCADE ON UPDATE CASCADE;
