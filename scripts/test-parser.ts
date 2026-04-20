@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { parseFlowMarkdown } from '../lib/markdown-parser';
 import { generateFlowSchemas, exportSchemasAsCode } from '../lib/zod-generator';
+import { generateFlowLibrary, generateSystemPrompt, exportLibraryAsCode } from '../lib/openui-generator';
 
 const markdownPath = 'flows/pension-application.md';
 const markdownContent = readFileSync(markdownPath, 'utf-8');
@@ -11,51 +12,36 @@ console.log('---');
 const flowConfig = parseFlowMarkdown(markdownContent);
 
 console.log('Parsed Flow Config:');
-console.log(JSON.stringify(flowConfig, null, 2));
+console.log(`- Flow ID: ${flowConfig.id}`);
+console.log(`- Flow Name: ${flowConfig.name}`);
+console.log(`- Nodes: ${flowConfig.nodes.length}`);
 console.log('---');
 
 console.log('Generating Zod Schemas...');
 const schemas = generateFlowSchemas(flowConfig.nodes);
-
 console.log('Generated Schemas for nodes:', Object.keys(schemas));
 console.log('---');
 
-// 测试Schema验证
-console.log('Testing IdentityVerificationSchema...');
-const identitySchema = schemas['identity-verification'];
-
-try {
-  const validData = {
-    name: '张三',
-    idNumber: '320102199001011234',
-    phone: '13800138000'
-  };
-  identitySchema.parse(validData);
-  console.log('✅ Valid data passed validation');
-} catch (error) {
-  console.log('❌ Validation error:', error);
-}
-
-try {
-  const invalidData = {
-    name: '张',
-    idNumber: '123',
-    phone: '123'
-  };
-  identitySchema.parse(invalidData);
-  console.log('❌ Invalid data should have failed');
-} catch (error: any) {
-  if (error.errors && error.errors[0]) {
-    console.log('✅ Invalid data correctly rejected:', error.errors[0].message);
-  } else {
-    console.log('✅ Invalid data correctly rejected:', error.message || error);
-  }
-}
-
+console.log('Generating OpenUI Library...');
+const library = generateFlowLibrary(flowConfig);
+console.log('Library created with components:', Object.keys(library.components));
 console.log('---');
 
-// 导出Schema代码
-console.log('Exporting Schemas as TypeScript code...');
+console.log('Generating System Prompt...');
+const systemPrompt = generateSystemPrompt(flowConfig, library);
+console.log('System Prompt preview (first 200 chars):');
+console.log(systemPrompt.substring(0, 200));
+console.log('---');
+
+// 导出所有配置
+console.log('Exporting configurations...');
 const schemaCode = exportSchemasAsCode(schemas, flowConfig.id);
-writeFileSync('generated/test-schemas.ts', schemaCode);
-console.log('✅ Schemas exported to generated/test-schemas.ts');
+writeFileSync('generated/pension-application-schemas.ts', schemaCode);
+console.log('✅ Schemas exported');
+
+const libraryCode = exportLibraryAsCode(flowConfig, library, systemPrompt);
+writeFileSync('generated/pension-application-library.ts', libraryCode);
+console.log('✅ Library exported');
+console.log('---');
+
+console.log('All configurations generated successfully!');
