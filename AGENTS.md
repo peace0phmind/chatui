@@ -88,16 +88,7 @@
 | 文档 | 说明 | 状态 |
 |------|------|------|
 | **phase1-infrastructure-setup.md** | Phase 1总计划 | ✅ 完成 |
-| **phase1/index.md** | Phase 1任务索引 | ✅ 完成 |
-| **phase1/task1-project-init.md** | Task 1: Next.js项目初始化 | ✅ 完成 |
-| **phase1/task2-shadcn-config.md** | Task 2: Shadcn UI配置 | ✅ 完成 |
-| **phase1/task3-global-styles.md** | Task 3: 全局样式配置 | ✅ 完成 |
-| **phase1/task4-openui-install.md** | Task 4: OpenUI安装 | ✅ 完成 |
-| **phase1/task5-vercel-ai-install.md** | Task 5: Vercel AI SDK安装 | ✅ 完成 |
-| **phase1/task6-prisma-config.md** | Task 6: Prisma配置 | ✅ 完成 |
-| **phase1/task7-directory-structure.md** | Task 7: 目录结构创建 | ✅ 完成 |
-| **phase1/task8-verification.md** | Task 8: 验收测试 | ✅ 完成 |
-| **phase1/task9-summary.md** | Task 9: Phase 1总结 | ✅ 完成 |
+| **phase1/index.md** | Phase 1任务索引（详细任务列表） | ✅ 完成 |
 
 #### Phase 2-8: 待执行
 
