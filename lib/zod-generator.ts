@@ -27,20 +27,17 @@ function applyValidationRules(
 ): z.ZodTypeAny {
   let schema = baseType;
 
-  // 处理必填/可选
-  if (!required) {
-    schema = schema.optional();
-  }
-
-  // 解析验证规则字符串
+  // 解析验证规则字符串（在添加optional之前）
   // 支持的规则格式：
   // - "最小长度X字符" → .min(X)
   // - "最大长度X字符" → .max(X)
   // - "X位数字" → .length(X) 或 .regex()
   // - "手机号格式" → .regex(/^1[3-9]\d{9}$/)
-  // - "身份证格式" → .regex(/^\d{18}$/)
+  // - "身份证格式" → .regex(/^\d{18}$/) + .refine()
   // - "最少X字" → .min(X)
   // - "文件类型、大小限制" → custom handling
+
+  // 注意：先应用所有验证规则，最后添加optional()
 
   if (validation.includes('最小长度')) {
     const match = validation.match(/最小长度(\d+)字符/);
@@ -63,19 +60,11 @@ function applyValidationRules(
     }
   }
 
-  if (validation.includes('位数字')) {
-    const match = validation.match(/(\d+)位数字/);
-    if (match && schema instanceof z.ZodString) {
-      const length = parseInt(match[1]);
-      schema = schema.length(length, `必须是${length}位数字`);
-      // 添加数字格式验证
-      schema = schema.regex(/^\d+$/, '必须只包含数字');
-    }
-  }
-
+  // 处理身份证格式（单独逻辑，避免与其他验证规则冲突）
   if (validation.includes('身份证格式')) {
     if (schema instanceof z.ZodString) {
-      schema = schema.regex(/^\d{18}$/, '身份证号必须是18位数字');
+      schema = schema.length(18, '身份证号必须是18位数字');
+      schema = schema.regex(/^\d+$/, '身份证号必须只包含数字');
       // 添加身份证有效性验证（简化版）
       schema = schema.refine((val) => {
         const year = parseInt(val.substring(6, 10));
@@ -86,11 +75,19 @@ function applyValidationRules(
                day >= 1 && day <= 31;
       }, '身份证号格式无效');
     }
-  }
-
-  if (validation.includes('手机号格式')) {
+  } else if (validation.includes('手机号格式')) {
+    // 手机号格式单独处理（避免与其他"位数字"规则冲突）
     if (schema instanceof z.ZodString) {
       schema = schema.regex(/^1[3-9]\d{9}$/, '手机号格式无效');
+    }
+  } else if (validation.includes('位数字')) {
+    // 只在不包含身份证格式和手机号格式时才应用通用的"位数字"规则
+    const match = validation.match(/(\d+)位数字/);
+    if (match && schema instanceof z.ZodString) {
+      const length = parseInt(match[1]);
+      schema = schema.length(length, `必须是${length}位数字`);
+      // 添加数字格式验证
+      schema = schema.regex(/^\d+$/, '必须只包含数字');
     }
   }
 
@@ -102,6 +99,11 @@ function applyValidationRules(
       type: z.enum(['pdf', 'jpg', 'png']),
       size: z.number().max(5 * 1024 * 1024, '文件大小不能超过5MB')
     }).array();
+  }
+
+  // 最后处理必填/可选（在所有验证规则之后）
+  if (!required) {
+    schema = schema.optional();
   }
 
   return schema;
@@ -216,33 +218,164 @@ function schemaToString(schema: z.ZodObject<any>): string {
 }
 
 /**
- * 辅助函数：将Zod类型转换为字符串
+ * 辅助函数：将Zod类型转换为字符串（完整版，包含验证规则）
  */
 function zodTypeToString(zodType: z.ZodTypeAny): string {
-  // Zod 4.x uses constructor names instead of typeName
-  const constructorName = zodType.constructor.name;
-
-  // Handle different Zod types
-  if (zodType instanceof z.ZodString) {
-    return 'z.string()';
-  } else if (zodType instanceof z.ZodNumber) {
-    return 'z.number()';
-  } else if (zodType instanceof z.ZodBoolean) {
-    return 'z.boolean()';
-  } else if (zodType instanceof z.ZodArray) {
-    return 'z.array(z.any())';
-  } else if (zodType instanceof z.ZodOptional) {
-    // Access inner type
-    const innerType = (zodType as any)._zod.def.innerType;
+  // 处理Optional类型（先处理innerType，再添加.optional()）
+  if (zodType instanceof z.ZodOptional) {
+    const innerType = zodType._def.innerType;
     return `${zodTypeToString(innerType)}.optional()`;
-  } else if (constructorName.includes('ZodEffects') || constructorName.includes('ZodPipeline')) {
-    // Handle refined schemas (ZodEffects in Zod 3.x, ZodPipeline in Zod 4.x)
-    const innerSchema = (zodType as any)._zod?.def?.schema || (zodType as any)._def?.schema;
-    if (innerSchema) {
-      return zodTypeToString(innerSchema);
-    }
+  }
+
+  // 处理ZodString类型（提取checks数组中的验证规则）
+  if (zodType instanceof z.ZodString) {
+    return serializeZodString(zodType);
+  }
+
+  // 处理其他基础类型
+  if (zodType instanceof z.ZodNumber) {
+    return 'z.number()';
+  }
+
+  if (zodType instanceof z.ZodBoolean) {
+    return 'z.boolean()';
+  }
+
+  if (zodType instanceof z.ZodArray) {
+    const elementType = zodType._def.type;
+    return `z.array(${zodTypeToString(elementType)})`;
+  }
+
+  if (zodType instanceof z.ZodObject) {
+    return serializeZodObject(zodType);
   }
 
   // Default fallback
   return 'z.any()';
+}
+
+/**
+ * 序列化ZodString，提取所有验证规则
+ */
+function serializeZodString(zodString: z.ZodString): string {
+  let code = 'z.string()';
+
+  // 提取checks数组
+  const checks = zodString._def.checks || [];
+
+  // 检查是否是身份证验证模式（包含length + regex + refine）
+  const hasLength18 = checks.some(check =>
+    check._zod?.def?.check === 'length_equals' && check._zod?.def?.length === 18
+  );
+  const hasDigitsOnly = checks.some(check =>
+    check._zod?.def?.format === 'regex' && check._zod?.def?.pattern?.toString() === '/^\\d+$/'
+  );
+  const hasCustomRefine = checks.some(check =>
+    check._zod?.def?.check === 'custom'
+  );
+
+  // 如果是身份证验证模式，重建完整的验证链
+  if (hasLength18 && hasDigitsOnly && hasCustomRefine) {
+    code += `.length(18, '身份证号必须是18位数字')`;
+    code += `.regex(/^\\d+$/, '身份证号必须只包含数字')`;
+    code += `.refine((val) => {
+    const year = parseInt(val.substring(6, 10));
+    const month = parseInt(val.substring(10, 12));
+    const day = parseInt(val.substring(12, 14));
+    return year >= 1900 && year <= 2026 &&
+           month >= 1 && month <= 12 &&
+           day >= 1 && day <= 31;
+  }, '身份证号格式无效')`;
+    return code;
+  }
+
+  // 一般情况：遍历checks，生成验证链
+  for (const check of checks) {
+    const checkDef = check._zod?.def || check._def;
+    const checkType = checkDef?.check;
+
+    if (!checkDef) continue;
+
+    // 处理不同类型的验证规则
+    switch (checkType) {
+      case 'min_length':
+        code += `.min(${checkDef.minimum}, '${getErrorMessage(checkDef)}')`;
+        break;
+
+      case 'max_length':
+        code += `.max(${checkDef.maximum}, '${getErrorMessage(checkDef)}')`;
+        break;
+
+      case 'length_equals':
+        code += `.length(${checkDef.length}, '${getErrorMessage(checkDef)}')`;
+        break;
+
+      case 'string_format':
+        if (checkDef.format === 'regex') {
+          const pattern = checkDef.pattern;
+          code += `.regex(${pattern.toString()}, '${getErrorMessage(checkDef)}')`;
+        }
+        break;
+
+      case 'custom':
+        // 自定义refine验证（对于非身份证验证，添加注释说明）
+        const message = getErrorMessage(checkDef);
+        code += ` /* .refine() - Custom validation: '${message}' */`;
+        break;
+    }
+  }
+
+  return code;
+}
+
+/**
+ * 序列化ZodObject（递归处理嵌套对象）
+ */
+function serializeZodObject(zodObject: z.ZodObject<any>): string {
+  const shape = zodObject.shape;
+  let code = 'z.object({\n';
+
+  for (const [key, value] of Object.entries(shape)) {
+    code += `  ${key}: ${zodTypeToString(value as z.ZodTypeAny)},\n`;
+  }
+
+  code += '})';
+  return code;
+}
+
+/**
+ * 提取错误消息
+ */
+function getErrorMessage(checkDef: any): string {
+  // Zod 4.x中，error是一个函数，需要调用它获取message
+  if (typeof checkDef.error === 'function') {
+    try {
+      // 调用error函数，传入一个假的validation context
+      const errorResult = checkDef.error({ input: '', def: checkDef });
+      if (typeof errorResult === 'string') {
+        return errorResult;
+      }
+      if (errorResult?.message) {
+        return errorResult.message;
+      }
+    } catch (e) {
+      // 如果无法调用，返回默认消息
+    }
+  }
+
+  // 返回基于check类型的默认消息
+  switch (checkDef.check) {
+    case 'min_length':
+      return `最小长度${checkDef.minimum}字符`;
+    case 'max_length':
+      return `最大长度${checkDef.maximum}字符`;
+    case 'length_equals':
+      return `必须是${checkDef.length}位`;
+    case 'string_format':
+      return '格式无效';
+    case 'custom':
+      return '自定义验证失败';
+    default:
+      return '验证失败';
+  }
 }
