@@ -1,19 +1,79 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
-// 基础测试模型（Phase 2会替换为完整schema）
-model TestModel {
+// 流程会话表
+model FlowSession {
+  id             String    @id @default(uuid())
+  sessionId      String    @unique @map("session_id")
+  flowId         String    @map("flow_id")
+  currentNode    String    @map("current_node")
+  completedNodes String[]  @default([]) @map("completed_nodes")
+  status         String    @default("in-progress")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  completedAt    DateTime? @map("completed_at")
+
+  // 关联关系
+  flowData      FlowData[]
+  uploadedFiles UploadedFile[]
+  flowHistory   FlowHistory[]
+
+  @@map("flow_sessions")
+}
+
+// 流程数据表
+model FlowData {
+  id               String   @id @default(uuid())
+  sessionId        String   @map("session_id")
+  nodeId           String   @map("node_id")
+  data             Json // PostgreSQL JSONB
+  validationStatus String   @default("pending") @map("validation_status")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  // 关联关系
+  session FlowSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+
+  @@index([sessionId]) // 性能优化索引
+  @@map("flow_data")
+}
+
+// 上传文件表
+model UploadedFile {
+  id         String   @id @default(uuid())
+  sessionId  String   @map("session_id")
+  nodeId     String   @map("node_id")
+  fileName   String   @map("file_name")
+  fileUrl    String   @map("file_url")
+  fileType   String   @map("file_type")
+  fileSize   Int      @map("file_size")
+  uploadedAt DateTime @default(now()) @map("uploaded_at")
+
+  // 关联关系
+  session FlowSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+
+  @@index([sessionId]) // 性能优化索引
+  @@map("uploaded_files")
+}
+
+// 流程历史记录表
+model FlowHistory {
   id        String   @id @default(uuid())
-  createdAt DateTime @default(now())
+  sessionId String   @map("session_id")
+  flowId    String   @map("flow_id")
+  status    String
+  data      Json // PostgreSQL JSONB
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // 关联关系
+  session FlowSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+
+  @@map("flow_history")
 }
