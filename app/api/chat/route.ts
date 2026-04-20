@@ -7,12 +7,6 @@ const OPENAI_API_KEY = process.env.OPENAI_API_KEY || 'py-123';
 const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL || 'https://ai.dev.gientechai.com/v1';
 const OPENAI_MODEL = process.env.OPENAI_MODEL || 'GS-Qwen3.5-35B-A3B';
 
-console.log('OpenAI Config:', {
-  apiKey: OPENAI_API_KEY ? 'set' : 'missing',
-  baseURL: OPENAI_BASE_URL,
-  model: OPENAI_MODEL
-});
-
 // Create OpenAI model with custom endpoint
 // Use openai.chat() to force chat completions API (/v1/chat/completions)
 // NOT openai() which uses responses API (/v1/responses)
@@ -34,10 +28,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // Debug: Log configuration
-    console.log('OpenAI Config:', { model: OPENAI_MODEL, baseURL: OPENAI_BASE_URL });
-    console.log('Received messages:', JSON.stringify(messages, null, 2));
-
     // Convert UIMessage format to simple text format for the model
     // UIMessage has parts array, we need to extract text
     const modelMessages = messages.map((msg: any) => {
@@ -51,8 +41,6 @@ export async function POST(req: Request) {
         content: textContent
       };
     });
-
-    console.log('Model messages:', JSON.stringify(modelMessages, null, 2));
 
     // Use streamText from Vercel AI SDK
     const result = streamText({
