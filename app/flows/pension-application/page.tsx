@@ -2,7 +2,7 @@
 
 import { useChat } from '@ai-sdk/react';
 import { Renderer } from '@openuidev/react-lang';
-import { PensionApplicationLibrary } from '@/generated/flow-configs/pension-application-library';
+import { openuiChatLibrary } from '@openuidev/react-ui/genui-lib';
 import { useState } from 'react';
 import { DefaultChatTransport } from 'ai';
 
@@ -53,7 +53,7 @@ export default function PensionApplicationPage() {
                   ) : (
                     <Renderer
                       response={textContent}
-                      library={PensionApplicationLibrary}
+                      library={openuiChatLibrary}
                       isStreaming={isLoading && message === messages[messages.length - 1]}
                     />
                   )}
