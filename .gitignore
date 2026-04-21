@@ -55,3 +55,4 @@ generated/test-*.ts
 # Keep README
 !generated/flow-configs/README.md
 .playwright-mcp
+.worktrees/
