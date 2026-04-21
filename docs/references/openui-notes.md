@@ -33,8 +33,8 @@
 | 文档路径 | 内容描述 | 使用场景 |
 |---------|---------|---------|
 | **openui/chat/nextjs.mdx** | Next.js集成指南，App Router配置 | 项目初始化、API路由设置 |
-| **openui/openui-lang/examples/vercel-ai-chat.mdx** | Vercel AI SDK + OpenUI完整示例 | Chat功能实现、useChat集成 |
-| **openui/chat/hooks.mdx** | useChat、useThread等hooks API | 前端聊天状态管理 |
+| **openui/openui-lang/examples/vercel-ai-chat.mdx** | Vercel AI SDK + OpenUI完整示例（包含useChat） | Chat功能实现、useChat集成 |
+| **openui/chat/hooks.mdx** | useThread、useThreadList等headless hooks | OpenUI聊天状态管理（自定义UI时使用） |
 
 ---
 
@@ -116,7 +116,7 @@
 1. `openui/chat/installation.mdx` → **必需**：导入OpenUI CSS文件
 2. `openui/chat/nextjs.mdx` → Next.js集成配置
 3. `openui/chat/api-contract.mdx` → API路由实现
-4. `openui/chat/hooks.mdx` → useChat集成
+4. `openui/chat/hooks.mdx` → OpenUI headless hooks（自定义UI时）
 5. `openui/chat/providers.mdx` → ChatProvider配置
 6. `openui/chat/theming.mdx` → OpenUI主题定制
 7. `openui/openui-lang/examples/shadcn-chat.mdx` → **参考**：shadcn/ui集成示例（如需自定义组件库）
@@ -127,7 +127,8 @@
 - **问题**: 如何渲染OpenUI输出？ → `openui/openui-lang/renderer.mdx`
 - **问题**: 如何集成Next.js？ → `openui/chat/nextjs.mdx`
 - **问题**: 如何导入CSS？ → `openui/chat/installation.mdx`（导入components.css、styles/index.css）
-- **问题**: 如何使用useChat？ → `openui/chat/hooks.mdx`
+- **问题**: 如何使用OpenUI headless hooks？ → `openui/chat/hooks.mdx`（useThread、useThreadList）
+- **问题**: 如何使用Vercel AI SDK的useChat？ → `openui/openui-lang/examples/vercel-ai-chat.mdx`
 - **问题**: API路由格式是什么？ → `openui/chat/api-contract.mdx`
 - **问题**: 如何定制主题？ → `openui/chat/theming.mdx`
 - **问题**: 如何集成shadcn/ui？ → `openui/openui-lang/examples/shadcn-chat.mdx`
