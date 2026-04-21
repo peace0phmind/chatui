@@ -1,10 +1,18 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { Renderer } from '@openuidev/react-lang';
-import { openuiChatLibrary } from '@openuidev/react-ui/genui-lib';
+import { Renderer, createLibrary } from '@openuidev/react-lang';
+import { openuiLibrary } from '@openuidev/react-ui/genui-lib';
+import { ThemeProvider } from '@openuidev/react-ui';
 import { useState } from 'react';
 import { DefaultChatTransport } from 'ai';
+
+// Create a custom library with Card as root (for chat messages)
+const chatLibrary = createLibrary({
+  root: 'Card',
+  components: Object.values(openuiLibrary.components),
+  componentGroups: openuiLibrary.componentGroups,
+});
 
 export default function PensionApplicationPage() {
   const [input, setInput] = useState('');
@@ -25,7 +33,8 @@ export default function PensionApplicationPage() {
   const isLoading = status === 'streaming' || status === 'submitted';
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <ThemeProvider mode="light">
+      <div className="min-h-screen bg-white flex flex-col">
       {/* Header */}
       <header className="bg-white border-b">
         <div className="max-w-4xl mx-auto px-4 py-4">
@@ -53,7 +62,7 @@ export default function PensionApplicationPage() {
                   ) : (
                     <Renderer
                       response={textContent}
-                      library={openuiChatLibrary}
+                      library={chatLibrary}
                       isStreaming={isLoading && message === messages[messages.length - 1]}
                     />
                   )}
@@ -111,6 +120,7 @@ export default function PensionApplicationPage() {
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </ThemeProvider>
   );
 }
