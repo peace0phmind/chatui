@@ -314,6 +314,97 @@ const myLibrary = createLibrary([
 
 **相关文档**：`docs/references/openui/openui-lang/defining-components.mdx`
 
+### componentGroups（Prompt优化）
+
+**官方功能**：将组件分组，生成结构化System Prompt。
+
+**官方优势**：
+- "organize the generated system prompt into named sections"
+- "helps the LLM locate relevant components quickly"
+- "notes provide usage hints and constraints"
+
+**配置示例**：
+
+```typescript
+const myLibrary = createLibrary({
+  root: "Stack",
+  components: [
+    Stack,
+    Card,
+    TextContent,
+    IdentityForm,
+    FileUploader,
+    FormControl,
+    Input,
+    Button,
+  ],
+  componentGroups: [
+    {
+      name: "Layout",
+      components: ["Stack", "Card"],
+      notes: [
+        "- Use Stack for vertical layout",
+        "- Use Card for section containers",
+      ]
+    },
+    {
+      name: "Forms",
+      components: ["IdentityForm", "FormControl", "Input", "Button"],
+      notes: [
+        "- Define EACH FormControl as its own reference for progressive streaming.",
+        "- NEVER nest Form inside Form.",
+        "- Use Button for form submission."
+      ]
+    },
+    {
+      name: "Content",
+      components: ["TextContent"],
+      notes: [
+        "- Use TextContent for headings and instructions",
+      ]
+    },
+    {
+      name: "Upload",
+      components: ["FileUploader"],
+      notes: [
+        "- Use FileUploader for document uploads",
+        "- Supported formats: PDF, JPG, PNG",
+      ]
+    }
+  ],
+});
+```
+
+**生成的Prompt效果**（结构化）：
+
+```text
+# Layout Components
+
+Available: Stack, Card
+
+Rules:
+- Use Stack for vertical layout
+- Use Card for section containers
+
+# Forms Components
+
+Available: IdentityForm, FormControl, Input, Button
+
+Rules:
+- Define EACH FormControl as its own reference for progressive streaming.
+- NEVER nest Form inside Form.
+- Use Button for form submission.
+
+... (other groups)
+```
+
+**notes字段重要性**：
+- 提供使用约束（如"NEVER nest Form inside Form"）
+- 提示最佳实践（如"EACH FormControl as its own reference"）
+- 减少LLM输出错误（通过明确约束）
+
+**相关文档**：`docs/references/openui/openui-lang/defining-components.mdx`
+
 3. **System Prompt生成**：
 
 **方式1：CLI生成（推荐）**：
