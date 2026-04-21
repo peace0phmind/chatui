@@ -1,5 +1,27 @@
 # OpenUI 常用文档索引
 
+## 文档定位与职责
+
+**职责**: 本文档是OpenUI官方文档的精简索引，仅引用OpenUI官方文档，不引用项目工程文件。
+
+**文档边界**:
+- ✅ **索引OpenUI官方文档** - 仅引用 `docs/references/openui/` 目录下的官方文档
+- ✅ **提供快速定位** - 按场景提供文档查找技巧
+- ✅ **给出实施建议** - Phase分阶段的文档优先级
+- ❌ **不引用项目文件** - 不引用 `tailwind.config.ts`、`app/globals.css` 等工程文件
+- ❌ **不展开详细描述** - 保持简洁的file index格式，详细信息应查阅具体文档
+
+**与openui/AGENTS.md的关系**:
+- **openui/AGENTS.md**: OpenUI官方完整导航（67个文件完整索引）
+- **openui-notes.md**: 项目定制精简版（15-20个核心文档，聚焦当前技术栈）
+
+**使用方式**:
+1. 先查 `openui-notes.md` → 快速定位核心文档（精简版）
+2. 再查 `openui/AGENTS.md` → 查找完整文档列表（完整版）
+3. 最后查阅具体文档 → 获取详细技术说明和代码示例
+
+---
+
 > **技术栈**: Bun + Next.js 16.2.4 + React 19.2.4 + OpenUI + Vercel AI SDK + Tailwind CSS + PostgreSQL + Prisma
 
 **CSS系统**: Tailwind CSS + CSS变量主题（Shadcn UI风格，支持light/dark mode）
