@@ -1,32 +1,125 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { Renderer, createLibrary } from '@openuidev/react-lang';
+import { Renderer, createLibrary, defineComponent, useStateField } from '@openuidev/react-lang';
 import { openuiLibrary } from '@openuidev/react-ui/genui-lib';
-import { ThemeProvider } from '@openuidev/react-ui';
-import { useState } from 'react';
+import { ThemeProvider, FormControl, Label, Button, Buttons } from '@openuidev/react-ui';
+import { useState, useRef, useEffect } from 'react';
 import { DefaultChatTransport } from 'ai';
+import { z } from 'zod';
 
-// Create a custom library with Card as root (for chat messages)
+// Create a FileUpload component
+const FileUploadComponent = defineComponent({
+  name: 'FileUpload',
+  description: 'File upload field for documents and images',
+  props: z.object({
+    name: z.string(),
+    placeholder: z.string().optional(),
+    accept: z.string().optional(), // e.g., ".pdf,.jpg,.png"
+    multiple: z.boolean().optional(),
+    value: z.string().optional(), // File name or path
+    required: z.boolean().optional(),
+  }),
+  component: ({ props }) => {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [fileName, setFileName] = useState(props.value || '');
+    const field = useStateField(props.name, props.value);
+
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = e.target.files;
+      if (files && files.length > 0) {
+        const names = Array.from(files).map(f => f.name).join(', ');
+        setFileName(names);
+        field.setValue(names);
+      }
+    };
+
+    const handleClick = () => {
+      fileInputRef.current?.click();
+    };
+
+    return (
+      <div className="flex flex-col gap-2">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={props.accept || '.pdf,.jpg,.jpeg,.png'}
+          multiple={props.multiple || false}
+          onChange={handleFileSelect}
+          className="hidden"
+          name={props.name}
+        />
+        <button
+          onClick={handleClick}
+          className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-500 transition-colors text-center"
+        >
+          <div className="text-gray-600">
+            {fileName ? (
+              <span className="text-blue-600 font-medium">✓ {fileName}</span>
+            ) : (
+              <span>{props.placeholder || '点击上传文件'}</span>
+            )}
+          </div>
+          <div className="text-sm text-gray-500 mt-1">
+            支持格式：PDF、JPG、PNG
+          </div>
+        </button>
+      </div>
+    );
+  },
+});
+
+// Create a custom library with Card as root and FileUpload component
 const chatLibrary = createLibrary({
   root: 'Card',
-  components: Object.values(openuiLibrary.components),
+  components: [
+    ...Object.values(openuiLibrary.components),
+    FileUploadComponent,
+  ],
   componentGroups: openuiLibrary.componentGroups,
 });
 
 export default function PensionApplicationPage() {
   const [input, setInput] = useState('');
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+
   const { messages, sendMessage, status, error, regenerate } = useChat({
     transport: new DefaultChatTransport({
       api: '/api/chat',
     }),
   });
 
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (input.trim()) {
       sendMessage({ text: input });
       setInput('');
+    }
+  };
+
+  // Handle OpenUI actions (button clicks, follow-ups, etc.)
+  const handleAction = (event: any) => {
+    console.log('Action event:', event);
+
+    if (event.type === 'continue_conversation') {
+      // User clicked a button or follow-up
+      const userMessage = event.humanFriendlyMessage || '继续';
+      const formState = event.formState || {};
+
+      // Build a message with form data
+      let messageText = userMessage;
+      if (formState && Object.keys(formState).length > 0) {
+        messageText = `${userMessage}\n\n表单数据：${JSON.stringify(formState, null, 2)}`;
+      }
+
+      // Send to LLM
+      sendMessage({ text: messageText });
     }
   };
 
@@ -64,6 +157,7 @@ export default function PensionApplicationPage() {
                       response={textContent}
                       library={chatLibrary}
                       isStreaming={isLoading && message === messages[messages.length - 1]}
+                      onAction={handleAction}
                     />
                   )}
                 </div>
@@ -71,6 +165,9 @@ export default function PensionApplicationPage() {
             );
           })}
         </div>
+
+        {/* Scroll anchor */}
+        <div ref={messagesEndRef} />
 
         {/* Loading Indicator */}
         {isLoading && (
