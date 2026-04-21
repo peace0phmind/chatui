@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "@openuidev/react-ui/components.css";  // OpenUI组件样式
+import "@openuidev/react-ui/styles/index.css"; // OpenUI主题样式
+import "./globals.css";                       // 项目自定义样式（保留）
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
