@@ -66,20 +66,15 @@
 
 | 文档 | 说明 | 关键信息 |
 |------|------|---------|
-| **OpenUI-thesysdev-official-documentation.md** | OpenUI官方文档 | API使用、组件定义、System Prompt生成 |
-| **OpenUI-integration-guide.md** | OpenUI集成指南 | Next.js集成步骤、Renderer使用示例 |
-| **OpenUI-component-definition-analysis.md** | OpenUI组件定义分析 | defineComponent用法、Zod Schema、嵌套组件 |
-| **OpenUI-vercel-ai-chat-example-analysis.md** | Vercel AI Chat示例分析 | useChat hook、UIMessage格式、API路由 |
-| **Vercel-AI-SDK-documentation-summary.md** | Vercel AI SDK文档摘要 | streamText、convertToModelMessages、UIMessage格式 |
-| **openui/AGENTS.md** | OpenUI官方文档索引 | 完整的OpenUI文档导航地图、按场景查找指南 |
+| **openui/AGENTS.md** | OpenUI官方文档导航索引 | 完整的OpenUI文档导航地图、按场景查找指南 |
+
+**重要**: `docs/references/openui/` 目录包含完整的OpenUI官方文档（67个文件）和Vercel AI SDK集成示例。
 
 **典型使用场景**:
-- 集成OpenUI → `OpenUI-integration-guide.md`
-- 定义组件 → `OpenUI-component-definition-analysis.md`
-- 使用Vercel AI SDK → `Vercel-AI-SDK-documentation-summary.md`
-- 查询OpenUI官方文档 → `openui/AGENTS.md` (包含完整导航地图)
-
-**重要**: `docs/references/openui/` 目录包含完整的OpenUI官方文档（67个文件），请先阅读 `openui/AGENTS.md` 进行导航定位，避免盲目搜索。
+- 集成OpenUI → `openui/AGENTS.md` → Chat/Next.js集成
+- 定义OpenUI组件 → `openui/AGENTS.md` → OpenUI Lang/Defining Components
+- 使用Vercel AI SDK → `openui/AGENTS.md` → OpenUI Lang/Examples/Vercel AI Chat
+- 查询API参考 → `openui/AGENTS.md` → API Reference
 
 ---
 
@@ -118,9 +113,9 @@
 | **理解技术栈职责** | docs/architecture/tech-stack.md |
 | **设计Markdown流程配置** | docs/specs/markdown-config-spec.md |
 | **实现数据库Schema** | docs/specs/data-model.md → Prisma Schema定义 |
-| **集成OpenUI** | docs/references/OpenUI-integration-guide.md |
-| **定义OpenUI组件** | docs/references/OpenUI-component-definition-analysis.md |
-| **使用Vercel AI SDK** | docs/references/Vercel-AI-SDK-documentation-summary.md |
+| **集成OpenUI** | docs/references/openui/chat/nextjs.mdx |
+| **定义OpenUI组件** | docs/references/openui/openui-lang/defining-components.mdx |
+| **使用Vercel AI SDK** | docs/references/openui/openui-lang/examples/vercel-ai-chat.mdx |
 | **实现Session管理** | docs/specs/session-management.md |
 | **查看命名约定** | docs/architecture/naming-conventions.md |
 | **查看Phase 1成果** | docs/architecture/phase1-summary.md |
@@ -139,16 +134,18 @@
 ### OpenUI层
 
 **相关文档**:
-- 官方文档: `docs/references/OpenUI-thesysdev-official-documentation.md`
-- 集成指南: `docs/references/OpenUI-integration-guide.md`
-- 组件定义: `docs/references/OpenUI-component-definition-analysis.md`
+- 官方文档导航: `docs/references/openui/AGENTS.md`
+- 组件定义: `docs/references/openui/openui-lang/defining-components.mdx`
+- 渲染器: `docs/references/openui/openui-lang/renderer.mdx`
+- Next.js集成: `docs/references/openui/chat/nextjs.mdx`
 - 技术栈职责: `docs/architecture/tech-stack.md` (OpenUI章节)
 
 ### Vercel AI SDK层
 
 **相关文档**:
-- 文档摘要: `docs/references/Vercel-AI-SDK-documentation-summary.md`
-- 示例分析: `docs/references/OpenUI-vercel-ai-chat-example-analysis.md`
+- Vercel AI示例: `docs/references/openui/openui-lang/examples/vercel-ai-chat.mdx`
+- Chat Hooks: `docs/references/openui/chat/hooks.mdx`
+- API契约: `docs/references/openui/chat/api-contract.mdx`
 - 技术栈职责: `docs/architecture/tech-stack.md` (Vercel AI SDK章节)
 
 ### 数据库层
