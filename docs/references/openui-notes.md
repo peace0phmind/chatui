@@ -41,10 +41,9 @@
 | 文档路径 | 内容描述 | 使用场景 |
 |---------|---------|---------|
 | **openui/chat/installation.mdx** | CSS导入配置、样式引入说明 | **必需**：导入OpenUI CSS文件（components.css、styles/index.css） |
-| **openui/chat/theming.mdx** | OpenUI ThemeProvider配置、主题定制 | 定制OpenUI组件颜色、字体、品牌风格 |
-| **openui/openui-lang/examples/shadcn-chat.mdx** | shadcn/ui集成完整示例 | **参考**：将OpenUI Lang连接到shadcn/ui组件库 |
-| **tailwind.config.ts** | 项目Tailwind CSS配置 | 配置项目CSS变量、颜色、动画 |
-| **app/globals.css** | 项目CSS变量主题系统 | 定义项目主题变量（light/dark mode） |
+| **openui/chat/theming.mdx** | OpenUI ThemeProvider配置、主题定制 | 定制OpenUI组件颜色、字体、品牌风格（light/dark mode） |
+| **openui/openui-lang/standard-library.mdx** | 标准库CSS导入示例 | Renderer使用标准库时的CSS导入参考 |
+| **openui/openui-lang/examples/shadcn-chat.mdx** | shadcn/ui集成完整示例 | 将OpenUI Lang连接到shadcn/ui组件库 |
 
 ---
 
@@ -108,7 +107,7 @@
 - **问题**: 如何导入CSS？ → `chat/installation.mdx`（导入components.css、styles/index.css）
 - **问题**: 如何使用useChat？ → `chat/hooks.mdx`
 - **问题**: API路由格式是什么？ → `chat/api-contract.mdx`
-- **问题**: 如何定制样式？ → `chat/theming.mdx`
+- **问题**: 如何定制主题？ → `chat/theming.mdx`
 - **问题**: 如何集成shadcn/ui？ → `openui-lang/examples/shadcn-chat.mdx`
 - **问题**: 解析错误怎么办？ → `openui-lang/troubleshooting.mdx`
 
