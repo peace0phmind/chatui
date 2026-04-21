@@ -103,35 +103,35 @@
 ### Phase 3-4实施优先级
 
 **Phase 3（Markdown解析器）**:
-1. `defining-components.mdx` → 学习defineComponent规范
-2. `system-prompts.mdx` → 学习System Prompt生成
-3. `api-reference/cli.mdx` → 学习CLI生成工具
+1. `openui/openui-lang/defining-components.mdx` → 学习defineComponent规范
+2. `openui/openui-lang/system-prompts.mdx` → 学习System Prompt生成
+3. `openui/api-reference/cli.mdx` → 学习CLI生成工具
 
 **Phase 4（OpenUI组件）**:
-1. `defining-components.mdx` → 实现IdentityForm、BasicInfoForm等组件
-2. `renderer.mdx` → 学习Renderer使用
-3. `examples/vercel-ai-chat.mdx` → 参考完整示例
+1. `openui/openui-lang/defining-components.mdx` → 实现IdentityForm、BasicInfoForm等组件
+2. `openui/openui-lang/renderer.mdx` → 学习Renderer使用
+3. `openui/openui-lang/examples/vercel-ai-chat.mdx` → 参考完整示例
 
 **Phase 5-6（API与前端）**:
-1. `installation.mdx` → **必需**：导入OpenUI CSS文件
-2. `nextjs.mdx` → Next.js集成配置
-3. `api-contract.mdx` → API路由实现
-4. `hooks.mdx` → useChat集成
-5. `providers.mdx` → ChatProvider配置
-6. `theming.mdx` → OpenUI主题定制
-7. `shadcn-chat.mdx` → **参考**：shadcn/ui集成示例（如需自定义组件库）
+1. `openui/chat/installation.mdx` → **必需**：导入OpenUI CSS文件
+2. `openui/chat/nextjs.mdx` → Next.js集成配置
+3. `openui/chat/api-contract.mdx` → API路由实现
+4. `openui/chat/hooks.mdx` → useChat集成
+5. `openui/chat/providers.mdx` → ChatProvider配置
+6. `openui/chat/theming.mdx` → OpenUI主题定制
+7. `openui/openui-lang/examples/shadcn-chat.mdx` → **参考**：shadcn/ui集成示例（如需自定义组件库）
 
 ### 快速定位技巧
 
-- **问题**: 如何定义组件？ → `defining-components.mdx`
-- **问题**: 如何渲染OpenUI输出？ → `renderer.mdx`
-- **问题**: 如何集成Next.js？ → `chat/nextjs.mdx`
-- **问题**: 如何导入CSS？ → `chat/installation.mdx`（导入components.css、styles/index.css）
-- **问题**: 如何使用useChat？ → `chat/hooks.mdx`
-- **问题**: API路由格式是什么？ → `chat/api-contract.mdx`
-- **问题**: 如何定制主题？ → `chat/theming.mdx`
-- **问题**: 如何集成shadcn/ui？ → `openui-lang/examples/shadcn-chat.mdx`
-- **问题**: 解析错误怎么办？ → `openui-lang/troubleshooting.mdx`
+- **问题**: 如何定义组件？ → `openui/openui-lang/defining-components.mdx`
+- **问题**: 如何渲染OpenUI输出？ → `openui/openui-lang/renderer.mdx`
+- **问题**: 如何集成Next.js？ → `openui/chat/nextjs.mdx`
+- **问题**: 如何导入CSS？ → `openui/chat/installation.mdx`（导入components.css、styles/index.css）
+- **问题**: 如何使用useChat？ → `openui/chat/hooks.mdx`
+- **问题**: API路由格式是什么？ → `openui/chat/api-contract.mdx`
+- **问题**: 如何定制主题？ → `openui/chat/theming.mdx`
+- **问题**: 如何集成shadcn/ui？ → `openui/openui-lang/examples/shadcn-chat.mdx`
+- **问题**: 解析错误怎么办？ → `openui/openui-lang/troubleshooting.mdx`
 
 ---
 
