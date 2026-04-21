@@ -71,11 +71,15 @@
 | **OpenUI-component-definition-analysis.md** | OpenUI组件定义分析 | defineComponent用法、Zod Schema、嵌套组件 |
 | **OpenUI-vercel-ai-chat-example-analysis.md** | Vercel AI Chat示例分析 | useChat hook、UIMessage格式、API路由 |
 | **Vercel-AI-SDK-documentation-summary.md** | Vercel AI SDK文档摘要 | streamText、convertToModelMessages、UIMessage格式 |
+| **openui/AGENTS.md** | OpenUI官方文档索引 | 完整的OpenUI文档导航地图、按场景查找指南 |
 
 **典型使用场景**:
 - 集成OpenUI → `OpenUI-integration-guide.md`
 - 定义组件 → `OpenUI-component-definition-analysis.md`
 - 使用Vercel AI SDK → `Vercel-AI-SDK-documentation-summary.md`
+- 查询OpenUI官方文档 → `openui/AGENTS.md` (包含完整导航地图)
+
+**重要**: `docs/references/openui/` 目录包含完整的OpenUI官方文档（67个文件），请先阅读 `openui/AGENTS.md` 进行导航定位，避免盲目搜索。
 
 ---
 
