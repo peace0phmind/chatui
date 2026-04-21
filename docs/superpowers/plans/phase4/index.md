@@ -247,7 +247,7 @@ npx @openuidev/cli@latest generate lib/openui-library.ts --out generated/system-
 - **必需字段**: name、props、description、component
 - **props使用Zod**: schema定义输入参数和验证规则
 - **description**: 用于System Prompt，告诉LLM组件用途
-- **参考文档**: docs/references/OpenUI-component-definition-analysis.md
+- **参考文档**: docs/references/openui/openui-lang/defining-components.mdx
 
 ---
 

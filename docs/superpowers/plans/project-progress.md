@@ -137,7 +137,7 @@
 
 **关键文档**:
 - Phase 4主索引: [phase4/index.md](./phase4/index.md)
-- OpenUI组件定义分析: [OpenUI-component-definition-analysis.md](../../references/OpenUI-component-definition-analysis.md)
+- OpenUI组件定义: [openui-lang/defining-components.mdx](../../references/openui/openui-lang/defining-components.mdx)
 - Zod Schema参考: [data-model.md](../../specs/data-model.md)
 
 ---

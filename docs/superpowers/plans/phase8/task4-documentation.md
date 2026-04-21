@@ -1229,8 +1229,8 @@ docker run -p 3000:3000 chatui
 - **架构文档**: `docs/architecture/`
 - **规范文档**: `docs/specs/`
 - **API文档**: `docs/api-reference.md`
-- **OpenUI文档**: `docs/references/OpenUI-thesysdev-official-documentation.md`
-- **Vercel AI SDK文档**: `docs/references/Vercel-AI-SDK-documentation-summary.md`
+- **OpenUI文档**: `docs/references/openui/AGENTS.md` (导航索引)
+- **Vercel AI SDK文档**: `docs/references/openui/chat/hooks.mdx`
 
 ---
 
