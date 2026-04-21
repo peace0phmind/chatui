@@ -4,6 +4,59 @@
 
 ---
 
+## OpenUI Lang语法规范
+
+**官方定义**：OpenUI Lang是assignment statements（赋值语句），不是XML/HTML标签。
+
+**语法格式**：
+
+```text
+identifier = Expression
+```
+
+**核心规则**（来自官方specification-v05.mdx）：
+- 每行一个statement（赋值语句）
+- 使用positional arguments（位置参数），不支持命名参数
+- 必须定义root statement作为入口
+- 组件调用格式：`ComponentName([arg1, arg2, ...])`
+
+**正确示例**：
+
+```text
+// OpenUI Lang正确语法（赋值语句风格）
+root = Stack([titleSection, formSection])
+titleSection = TextContent("养老金申请", "large-heavy")
+formSection = Card([identityForm, basicInfoForm])
+identityForm = IdentityForm([nameField, idField])
+nameField = FormControl("姓名", Input($name))
+idField = FormControl("身份证号", Input($idNumber))
+```
+
+**错误示例（常见误解）**：
+
+```xml
+<!-- ✗ 错误：这是XML/HTML风格，不是OpenUI Lang -->
+<IdentityForm>
+  <Field name="name" label="姓名" required />
+  <Field name="idNumber" label="身份证号" />
+</IdentityForm>
+```
+
+**语法要点对比**：
+
+| OpenUI Lang特性 | XML/HTML风格 | 正确性 |
+|----------------|-------------|--------|
+| 每行一个statement | 标签嵌套 | OpenUI Lang正确 |
+| Positional arguments | Named attributes | OpenUI Lang正确 |
+| `root = Stack([...])` | `<Stack>...</Stack>` | OpenUI Lang正确 |
+| `FormControl("姓名", Input($name))` | `<Field label="姓名">` | OpenUI Lang正确 |
+
+**相关文档**：
+- `docs/references/openui/openui-lang/specification-v05.mdx`（完整语法规范）
+- `docs/references/openui/openui-lang/renderer.mdx`（Renderer解析原理）
+
+---
+
 ## 用户交互流程（外部视角）
 
 ### 流程概览
@@ -80,14 +133,21 @@ export async function POST(req: Request) {
 
 **场景**：LLM根据用户需求生成UI
 
-**LLM输出**（流式）：
+**LLM输出**（流式，assignment statements格式）：
+```text
+root = IdentityForm([nameField, idNumberField, phoneField])
+nameField = FormControl("姓名", Input($name), {required: true})
+idNumberField = FormControl("身份证号", Input($idNumber), {pattern: "\\d{18}"})
+phoneField = FormControl("联系电话", Input($phone))
 ```
-<IdentityForm>
-  <Field name="name" label="姓名" required />
-  <Field name="idNumber" label="身份证号" pattern="\d{18}" />
-  <Field name="phone" label="联系电话" optional />
-</IdentityForm>
-```
+
+**输出特点**：
+- 每行一个赋值语句：`identifier = Expression`
+- 使用root statement作为入口：`root = ...`
+- 组件调用使用位置参数：`FormControl("姓名", Input($name))`
+- Props使用对象字面量：`{pattern: "\\d{18}"}`
+
+**注意**：这是OpenUI Lang标准语法，不是XML标签。详见"OpenUI Lang语法规范"章节。
 
 **关键点**：
 - LLM根据System Prompt知道可以使用 `IdentityForm` 组件
@@ -276,12 +336,11 @@ const aiRecommendation = await callAI({
 - 前端发送新消息到 `/api/chat`：
   > "用户年龄36岁，需特殊审核，请生成特殊审核表单"
 
-**LLM输出**：
-```
-<SpecialReviewForm>
-  <Field name="reason" label="申请理由" type="textarea" required />
-  <Field name="proof" label="特殊情况证明" type="file" required />
-</SpecialReviewForm>
+**LLM输出**（assignment statements格式）：
+```text
+root = SpecialReviewForm([reasonField, proofField])
+reasonField = FormControl("申请理由", TextArea($reason), {required: true})
+proofField = FormControl("特殊情况证明", FileUpload($proof), {required: true})
 ```
 
 **OpenUI渲染**：
@@ -344,17 +403,16 @@ aiJudgment.explanation = '用户提供了医院诊断证明，符合因病提前
 
 **场景**：用户上传申请材料
 
-**LLM输出**：
-```
-<FileUploader>
-  <Hint>请上传以下必需材料：</Hint>
-  <RequiredList>
-    <Item>身份证复印件</Item>
-    <Item>户口本复印件</Item>
-    <Item>养老保险缴费证明</Item>
-  </RequiredList>
-  <Field name="files" type="file" maxFiles="10" maxSize="5MB" />
-</FileUploader>
+**LLM输出**（assignment statements格式）：
+```text
+root = FileUploader([hint, requiredList, uploadField])
+hint = TextContent("请上传以下必需材料：")
+requiredList = List([
+  TextContent("身份证复印件"),
+  TextContent("户口本复印件"),
+  TextContent("养老保险缴费证明")
+])
+uploadField = FileUpload($files, {maxFiles: 10, maxSize: "5MB"})
 ```
 
 **用户操作**：
@@ -372,18 +430,17 @@ aiJudgment.explanation = '用户提供了医院诊断证明，符合因病提前
 
 **场景**：用户确认并提交
 
-**LLM输出**：
-```
-<SubmitConfirmation>
-  <Summary>
-    <Item>姓名：张三</Item>
-    <Item>身份证号：320102199001011234</Item>
-    <Item>年龄：36岁</Item>
-    <Item>申请理由：因病提前退休</Item>
-    <Item>上传材料：3个文件</Item>
-  </Summary>
-  <Button action="submit">确认提交</Button>
-</SubmitConfirmation>
+**LLM输出**（assignment statements格式）：
+```text
+root = SubmitConfirmation([summary, submitButton])
+summary = Summary([
+  TextContent("姓名：张三"),
+  TextContent("身份证号：320102199001011234"),
+  TextContent("年龄：36岁"),
+  TextContent("申请理由：因病提前退休"),
+  TextContent("上传材料：3个文件")
+])
+submitButton = Button("确认提交", {action: "submit"})
 ```
 
 **用户操作**：
@@ -486,7 +543,7 @@ return result.toUIMessageStreamResponse();
 // 返回UIMessage格式的流
 {
   role: "assistant",
-  parts: [{ type: "text", text: "<IdentityForm>..." }]
+  parts: [{ type: "text", text: "root = IdentityForm([...])..." }]
 }
 ```
 
@@ -510,6 +567,23 @@ const textContent = message.parts
   onAction={handleAction}
 />
 ```
+
+---
+
+### OpenUI Lang数据绑定
+
+**用户输入绑定**：
+
+```text
+root = IdentityForm([nameInput, idInput])
+nameInput = FormControl("姓名", Input($name))        # ← $name绑定到用户输入变量
+idInput = FormControl("身份证号", Input($idNumber))  # ← $idNumber绑定到用户输入变量
+```
+
+**变量作用域**：
+- `$`符号表示用户输入变量
+- Renderer自动提取变量值，通过`onAction`回调返回
+- API收到用户提交后，将变量值存储到Session.data
 
 ---
 
