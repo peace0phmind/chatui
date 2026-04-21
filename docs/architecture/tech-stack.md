@@ -277,6 +277,43 @@ const myLibrary = createLibrary([
 - 包含所有注册的组件定义
 - System Prompt通过CLI生成（独立文件）
 
+### root字段约束（CRITICAL）
+
+**官方规范**：`root`字段指定LLM必须使用的入口组件，缺失会导致完全不渲染。
+
+**正确配置示例**：
+
+```typescript
+// 方式1：对象形式（推荐，明确指定root）
+const myLibrary = createLibrary({
+  root: "Stack",  // ← LLM输出的入口组件
+  components: [
+    IdentityForm,
+    FileUploader,
+    BasicInfoForm,
+  ]
+});
+
+// 方式2：数组形式（隐式root，不推荐）
+const myLibrary = createLibrary([
+  IdentityForm,
+  FileUploader,
+]); // ← 无root字段，可能导致渲染失败
+```
+
+**root字段原理**：
+- Prompt告诉LLM："every program must define root = Stack(...)"
+- LLM输出必须以`root = Component(...)`开头
+- Renderer解析时查找root statement作为渲染入口
+- **如果root缺失，Renderer无法找到渲染起点 → UI完全不显示**
+
+**组件选择原则**：
+- 使用容器组件作为root（如Stack、Card）
+- 不使用单一表单组件（如IdentityForm）
+- root组件应能包含多个子组件（支持复合UI）
+
+**相关文档**：`docs/references/openui/openui-lang/defining-components.mdx`
+
 3. **System Prompt生成**：
 
 **方式1：CLI生成（推荐）**：

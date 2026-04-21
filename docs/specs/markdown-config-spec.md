@@ -50,6 +50,7 @@ flows/business-license.md
 ## 流程元信息
 
 流程ID: `pension-application`
+rootComponent: `Stack`  # ← 必填：入口组件名称（OpenUI官方规范要求）
 版本: `1.0.0`
 适用人群: 60岁及以上居民
 创建日期: 2026-04-18
@@ -284,6 +285,44 @@ AI判断规则:
   - 条件: xxx
     下一步: xxx
 ```
+
+---
+
+## root组件定义（必填）
+
+**字段名**：`rootComponent`
+
+**说明**：指定流程的入口组件（LLM输出的root statement）。
+
+**必填原因**：OpenUI官方规范要求，缺失会导致Renderer无法渲染。
+
+**配置示例**：
+
+```markdown
+---
+流程ID: pension-application
+rootComponent: Stack  # ← 必填：入口组件名称
+---
+```
+
+**rootComponent选择规则**：
+- 必须是容器组件（Stack、Card）
+- 必须在组件库中已定义
+- 不使用单一表单组件作为root
+
+**错误示例**：
+```markdown
+---
+rootComponent: IdentityForm  # ✗ 错误：单一表单无法包含子组件
+---
+```
+
+**Markdown解析器职责**：
+- 提取rootComponent字段
+- 生成配置时包含在createLibrary的root字段
+- 验证rootComponent是否在组件库中存在
+
+**相关文档**：`docs/architecture/tech-stack.md` → "root字段约束"
 
 ---
 
