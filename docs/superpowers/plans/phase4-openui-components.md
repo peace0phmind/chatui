@@ -10,6 +10,22 @@
 
 定义基础OpenUI组件，创建完整的Component Library，生成System Prompt供LLM使用。
 
+**前置条件**：Phase 1-2使用官方内置库openuiChatLibrary快速验证流程。
+
+**Phase 4任务**：
+- Task 4.1：定义IdentityForm组件（替换官方FormControl）
+- Task 4.2：定义FileUploader组件（官方库未提供）
+- Task 4.3：定义BasicInfoForm组件（替换官方FormControl）
+- Task 4.4：创建自定义library（包含root字段）
+- Task 4.5：切换Renderer使用自定义library
+
+**迁移验证**：
+- 保留openuiChatLibrary作为fallback
+- 测试自定义库渲染效果
+- 确保组件props定义符合业务需求
+
+**参考**：`docs/architecture/tech-stack.md` → "组件库使用策略"
+
 ---
 
 ## 主要任务

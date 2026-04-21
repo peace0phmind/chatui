@@ -423,6 +423,85 @@ LLM输出 OpenUI Lang → UIMessage.parts → 提取文本 → Renderer解析 �
 
 ---
 
+## 组件库使用策略
+
+### 两种使用方式
+
+**方式1：使用官方内置库（快速开始）**
+
+适用场景：Phase 1-2开发阶段，快速验证流程。
+
+```typescript
+import { openuiChatLibrary } from "@openuidev/react-ui/genui-lib";
+
+<Renderer
+  response={textContent}
+  library={openuiChatLibrary}  // ← 使用官方内置库
+  isStreaming={isStreaming}
+  onAction={handleAction}
+/>
+```
+
+**优点**：
+- 无需自定义组件，快速开始开发
+- 官方库包含常用组件（Stack、Card、TextContent、FormControl等）
+- 适合快速验证流程设计和API集成
+
+**限制**：
+- 组件样式和布局由官方定义
+- 无法添加业务特定组件（如IdentityForm、FileUploader）
+- 适合Phase 1-2，Phase 3-4需切换到自定义库
+
+---
+
+**方式2：创建自定义组件库（业务定制）**
+
+适用场景：Phase 3-4开发阶段，实现业务特定组件。
+
+```typescript
+import { createLibrary, defineComponent } from "@openuidev/react-lang";
+
+const IdentityForm = defineComponent({
+  name: "IdentityForm",
+  props: z.object({
+    fields: z.array(...),
+  }),
+  description: "身份验证表单组件",
+  component: ({ props }) => <CustomForm {...props} />
+});
+
+const myLibrary = createLibrary({
+  root: "Stack",
+  components: [IdentityForm, FileUploader, BasicInfoForm],
+});
+
+<Renderer
+  response={textContent}
+  library={myLibrary}  // ← 使用自定义库
+  isStreaming={isStreaming}
+  onAction={handleAction}
+/>
+```
+
+**优点**：
+- 完全定制组件样式和交互
+- 支持业务特定组件（IdentityForm、FileUploader）
+- 符合项目设计规范和用户体验要求
+
+**实施时机**：
+- Phase 1-2：使用官方内置库，快速验证
+- Phase 3-4：切换到自定义库，实现业务组件
+- Phase 4任务：定义IdentityForm、FileUploader、BasicInfoForm组件
+
+**迁移策略**：
+1. Phase 1-2：使用openuiChatLibrary开发API和前端基础
+2. Phase 3：开始定义自定义组件（逐步替换）
+3. Phase 4：完全切换到自定义库
+
+**相关文档**：`docs/references/openui/openui-lang/examples/vercel-ai-chat.mdx`
+
+---
+
 ### Vercel AI SDK（AI层）
 
 **职责**：
