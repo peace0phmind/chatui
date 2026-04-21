@@ -486,6 +486,42 @@ sessionId: string
 
 ---
 
+### 数据获取职责明确
+
+**设计原则**：OpenUI Renderer不负责数据获取，由API Routes和前端页面负责。
+
+**职责分配**：
+
+| 层级 | 数据职责 | 不负责 |
+|------|---------|--------|
+| **OpenUI Renderer** | 渲染UI组件 | ✗ 数据获取、数据存储 |
+| **Vercel AI SDK** | LLM对话管理 | ✗ 数据访问 |
+| **API Routes** | 业务逻辑、数据存储 | ✗ UI渲染 |
+| **前端页面** | 页面状态、数据展示 | ✗ LLM调用 |
+
+**数据流转路径**：
+
+```
+用户输入（UI）
+  ↓
+onAction回调（前端）
+  ↓
+API route: /api/flow/[flowId]/submit
+  ↓
+Session.data存储
+  ↓
+Database写入（Prisma）
+```
+
+**不使用OpenUI Query/Mutation的原因**：
+- 避免Renderer职责过重（渲染+数据获取）
+- 数据逻辑集中在API routes（便于测试和维护）
+- 符合分层架构原则（Presentation层不含数据访问）
+
+详见：`docs/architecture/tech-stack.md` → "Query/Mutation数据获取评估"
+
+---
+
 ## 数据验证流程
 
 ### 前端验证

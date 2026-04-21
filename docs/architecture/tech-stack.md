@@ -600,6 +600,95 @@ export async function POST(req: Request) {
 
 ---
 
+## Query/Mutation数据获取评估
+
+### OpenUI官方数据获取机制
+
+**官方规范**：OpenUI Lang提供Query和Mutation语句用于数据获取。
+
+**语法格式**：
+
+```text
+// Query（读取数据）
+data = Query("tool_name", {arg: value}, {rows: []}, 30)
+
+// Mutation（写入数据）
+result = Mutation("tool_name", {title: $title})
+```
+
+**官方要求**：
+- Query/Mutation必须是top-level statements（不能inline）
+- Renderer需要`toolProvider` prop执行工具调用
+- toolProvider可以是MCP client或function map
+
+---
+
+### 是否使用Query/Mutation的决策
+
+**评估结论**：当前设计**不使用**Query/Mutation，原因如下：
+
+1. **架构设计已明确职责**：
+   - OpenUI：渲染UI组件（不含数据获取逻辑）
+   - Vercel AI SDK：管理LLM对话流
+   - API Routes：处理业务逻辑和数据存储
+   - 数据获取由API Routes和前端页面负责
+
+2. **数据流设计已完善**：
+   - Session.data存储用户输入（不需要Query读取）
+   - API routes写入数据库（不需要Mutation写入）
+   - 数据流转：用户输入 → Session → API → Database
+
+3. **避免职责混淆**：
+   - OpenUI Renderer职责单一：渲染组件
+   - 数据获取逻辑集中在API routes
+   - 符合分层架构原则（Presentation层不含数据访问）
+
+4. **官方推荐实践**：
+   - Query/Mutation用于数据密集型应用（如数据表格、实时更新）
+   - 当前应用是表单流程（用户输入驱动），不适合Query/Mutation
+
+---
+
+### 如果未来需要Query/Mutation
+
+**适用场景**：
+- 需要LLM直接查询数据库（如："查询用户历史申请记录"）
+- 需要LLM调用外部API获取数据（如："查询天气数据"）
+- 需要LLM动态写入数据（如："保存草稿"）
+
+**实现方式**（如果未来启用）：
+
+```typescript
+// toolProvider配置
+<Renderer
+  response={textContent}
+  library={library}
+  toolProvider={{
+    tools: {
+      "query-application-history": async ({ userId }) => {
+        const history = await prisma.application.findMany({
+          where: { userId }
+        });
+        return { rows: history };
+      },
+      "save-draft": async ({ data }) => {
+        await prisma.session.update({
+          where: { id: sessionId },
+          data: { draftData: data }
+        });
+        return { success: true };
+      }
+    }
+  }}
+/>
+```
+
+**当前决策**：Phase 1-8不使用Query/Mutation，保持架构简洁。
+
+**相关文档**：`docs/references/openui/openui-lang/specification-v05.mdx`
+
+---
+
 ### Next.js（前端框架）
 
 **职责**：
