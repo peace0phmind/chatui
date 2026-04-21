@@ -66,15 +66,21 @@
 
 | 文档 | 说明 | 关键信息 |
 |------|------|---------|
-| **openui/AGENTS.md** | OpenUI官方文档导航索引 | 完整的OpenUI文档导航地图、按场景查找指南 |
+| **openui-notes.md** | OpenUI常用文档索引（项目定制） | 按当前技术栈筛选、Phase优先级、快速定位技巧 |
+| **openui/AGENTS.md** | OpenUI官方文档导航索引 | 完整的OpenUI文档导航地图、67个文件索引 |
 
-**重要**: `docs/references/openui/` 目录包含完整的OpenUI官方文档（67个文件）和Vercel AI SDK集成示例。
+**重要**: `docs/references/openui/` 目录包含完整的OpenUI官方文档和Vercel AI SDK集成示例。
+
+**快速检索策略**:
+- **项目常用文档** → 先查 `openui-notes.md`（精简版，聚焦当前技术栈）
+- **完整文档导航** → 再查 `openui/AGENTS.md`（完整版，67个文件）
+- **具体API查询** → 定位到具体文档文件
 
 **典型使用场景**:
-- 集成OpenUI → `openui/AGENTS.md` → Chat/Next.js集成
-- 定义OpenUI组件 → `openui/AGENTS.md` → OpenUI Lang/Defining Components
-- 使用Vercel AI SDK → `openui/AGENTS.md` → OpenUI Lang/Examples/Vercel AI Chat
-- 查询API参考 → `openui/AGENTS.md` → API Reference
+- 集成OpenUI → `openui-notes.md` → 核心集成文档
+- 定义OpenUI组件 → `openui-notes.md` → 组件开发文档
+- 使用Vercel AI SDK → `openui-notes.md` → 流式处理文档
+- 调试问题 → `openui-notes.md` → 调试与问题诊断
 
 ---
 
