@@ -25,12 +25,12 @@ export default function PensionApplicationPage() {
   const isLoading = status === 'streaming' || status === 'submitted';
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
+      <header className="bg-white border-b">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <h1 className="text-2xl font-semibold text-gray-900">养老金申请流程</h1>
-          <p className="text-sm text-gray-600 mt-1">Pension Application Process</p>
+          <p className="text-sm text-gray-500 mt-1">Pension Application Process</p>
         </div>
       </header>
 
@@ -47,7 +47,7 @@ export default function PensionApplicationPage() {
 
             return (
               <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[80%] ${message.role === 'user' ? 'bg-blue-500 text-white' : 'bg-white'} rounded-lg shadow-sm p-4`}>
+                <div className={`max-w-[80%] ${message.role === 'user' ? 'bg-blue-500 text-white' : 'bg-gray-50'} rounded-lg p-4`}>
                   {message.role === 'user' ? (
                     <p className="whitespace-pre-wrap">{textContent}</p>
                   ) : (
@@ -66,7 +66,7 @@ export default function PensionApplicationPage() {
         {/* Loading Indicator */}
         {isLoading && (
           <div className="flex justify-start">
-            <div className="bg-white rounded-lg shadow-sm p-4">
+            <div className="bg-gray-50 rounded-lg p-4">
               <div className="flex items-center space-x-2">
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
                 <span className="text-gray-600">AI正在处理...</span>
@@ -90,7 +90,7 @@ export default function PensionApplicationPage() {
       </div>
 
       {/* Input Form */}
-      <div className="bg-white border-t shadow-lg">
+      <div className="bg-white border-t">
         <form onSubmit={handleSubmit} className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex space-x-4">
             <input
@@ -98,7 +98,7 @@ export default function PensionApplicationPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="请输入您的回答..."
-              className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
               disabled={isLoading || status !== 'ready'}
             />
             <button
