@@ -216,6 +216,26 @@ const { library } = pensionApplicationConfig;
 - React组件渲染器（运行时）
 - 实时UI渲染（解析LLM输出的OpenUI Lang）
 
+### CSS导入配置
+
+**官方要求**：必须在root layout导入OpenUI CSS文件，否则组件无法正确渲染。
+
+**配置方式**：
+
+```tsx
+// app/layout.tsx (root layout)
+import "@openuidev/react-ui/components.css";  // OpenUI组件样式
+import "@openuidev/react-ui/styles/index.css"; // OpenUI主题样式
+import "./globals.css";                       // 项目自定义样式（保留）
+```
+
+**注意事项**：
+- 导入顺序：先OpenUI CSS，后项目CSS（确保项目样式可覆盖）
+- components.css：组件基础样式（布局、间距）
+- styles/index.css：主题系统（颜色、字体、暗色模式）
+
+**相关文档**：`docs/references/openui/chat/installation.mdx`
+
 **使用的包**：
 ```bash
 bun add @openuidev/react-lang @openuidev/react-ui
