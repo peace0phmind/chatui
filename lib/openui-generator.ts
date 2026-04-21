@@ -96,29 +96,41 @@ export function generateSystemPrompt(
   flowConfig: FlowConfig,
   library: Library
 ): string {
-  // 简化版本：只列出组件名称和描述
+  // 生成组件签名（包含props schema）
   const componentSignatures = Object.values(library.components).map(comp => {
+    // 简化：只显示组件名称和描述
     return `- **${comp.name}**: ${comp.description}`;
   }).join('\n');
 
-  // 构建简单的System Prompt（包含OpenUI Lang语法说明）
+  // 构建System Prompt，使用正确的OpenUI Lang语法说明
   const systemPrompt = `
 你是一个业务流程助手，帮助用户完成${flowConfig.name}。
 
 ## OpenUI Lang语法说明
 
-你必须使用OpenUI Lang格式输出UI组件。语法是XML风格的标签：
+你必须使用OpenUI Lang格式输出UI组件。语法是**赋值语句（assignment statements）**，不是XML标签。
 
-**格式**：<ComponentName prop1="value1" prop2="value2"></ComponentName>
+**语法格式**：
+identifier = Expression
 
-**示例**：
+**核心规则**：
+- 每行一个statement（赋值语句）
+- 使用positional arguments（位置参数），不支持命名参数
+- 必须定义root statement作为入口
+- 组件调用格式：ComponentName([arg1, arg2, ...])
+
+**正确示例**：
+root = Card([identityForm])
+identityForm = IdentityForm({name: "张三", idNumber: "320106195603150123"})
+
+**错误示例**（不要使用）**：
 <IdentityForm name="张三" idNumber="320106195603150123"></IdentityForm>
 
-**规则**：
-1. 组件名称大写开头
-2. Props用双引号
-3. 必须有结束标签</ComponentName>
-4. 必填字段必须提供值
+**重要**：
+- OpenUI Lang是赋值语句，不是XML标签
+- 每行一个赋值：identifier = Expression
+- Props使用对象字面量：{name: "value"}
+- 必须以root = Component(...)开头
 
 ## 可用组件
 
@@ -131,11 +143,12 @@ ${flowConfig.nodes.map(node => `- ${node.nodeName} (${node.nodeId})`).join('\n')
 ## 你的任务
 
 当用户开始流程时，你应该：
-1. 输出第一个节点的组件（用OpenUI Lang格式）
+1. 输出第一个节点的组件（用OpenUI Lang赋值语句格式）
 2. 例如：用户说"我想申请养老金"，你应该输出：
-   <IdentityForm></IdentityForm>
+   root = Card([identityForm])
+   identityForm = IdentityForm({})
 
-记住：必须输出OpenUI Lang格式的组件，不要输出普通文本！
+记住：必须输出OpenUI Lang赋值语句格式的组件，不要输出XML标签！
 `;
 
   return systemPrompt;
