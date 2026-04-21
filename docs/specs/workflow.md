@@ -776,6 +776,68 @@ if (flowData) {
 4. 用户修正数据
 5. 验证成功，启用提交
 
+### OpenUI Lang解析错误处理
+
+**错误来源**：Renderer解析LLM输出的OpenUI Lang时发现错误。
+
+**错误类型**（官方定义）：
+- `unknown-component`：组件未定义
+- `missing-required`：缺少必填props
+- `parse-failed`：无法找到root
+- `parse-exception`：语法错误
+
+**处理流程**：
+
+1. **错误捕获**：Renderer.onError回调触发
+2. **错误格式化**：API将错误转换为清晰消息
+3. **LLM自纠错**：发送错误消息给LLM，请求修正
+4. **重试渲染**：LLM重新输出，Renderer重新渲染
+5. **循环限制**：最多3轮自纠错，避免无限循环
+6. **用户提示**：超过限制后显示友好错误提示
+
+**代码示例**（API Route实现）：
+
+```typescript
+// app/api/chat/route.ts
+import { OpenUIError } from "@openuidev/react-ui";
+
+let retryCount = 0;
+const MAX_RETRIES = 3;
+
+function handleOpenUIErrors(errors: OpenUIError[]) {
+  if (errors.length === 0) return;
+
+  if (retryCount >= MAX_RETRIES) {
+    // 超过限制，返回友好提示
+    return {
+      role: "assistant",
+      content: "抱歉，系统遇到了技术问题，请稍后重试或联系客服。"
+    };
+  }
+
+  retryCount++;
+
+  // 格式化错误消息
+  const errorMsg = errors.map((e) =>
+    `[${e.source}] ${e.statementId ? `"${e.statementId}": ` : ""}${e.message}`
+  ).join("\n\n");
+
+  // 发送给LLM进行自纠错
+  return {
+    role: "user",
+    content: `Fix these errors in your OpenUI Lang output:\n\n${errorMsg}`
+  };
+}
+```
+
+**用户体验设计**：
+- 自纠错期间不显示错误给用户（避免干扰）
+- 超过限制后显示友好提示："遇到技术问题，请稍后重试"
+- 不暴露技术细节给用户（如OpenUI Lang错误码）
+- 记录错误到日志系统（用于调试和改进Prompt）
+
+**相关文档**：`docs/architecture/tech-stack.md` → "Renderer错误处理"
+
 ### LLM输出格式错误
 
 **场景**：LLM输出不符合OpenUI Lang格式

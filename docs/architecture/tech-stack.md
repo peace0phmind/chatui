@@ -349,6 +349,73 @@ import { Renderer } from '@openuidev/react-lang';
 />
 ```
 
+### Renderer错误处理（onError）
+
+**官方API**：Renderer提供`onError`回调用于处理OpenUI Lang解析错误。
+
+**完整API签名**：
+
+```typescript
+<Renderer
+  response={textContent}
+  library={library}
+  isStreaming={isLoading}
+  onAction={handleAction}
+  onError={(errors) => {        // ← 错误处理回调
+    // errors: OpenUIError[]
+    if (!errors.length) return;
+    // 发送错误给LLM进行自纠错
+    const msg = errors.map((e) =>
+      `[${e.source}] ${e.statementId ? `"${e.statementId}": ` : ""}${e.message}`
+    ).join("\n\n");
+    sendToLLM(`Fix these errors:\n\n${msg}`);
+  }}
+/>
+```
+
+**官方错误类型**：
+
+| Code | Description | Example |
+|------|-------------|---------|
+| `unknown-component` | Component name not in the library | LLM使用了未定义的组件 |
+| `missing-required` | Required prop not provided | 缺少必填prop |
+| `parse-failed` | Response produced no renderable root | 无法找到root statement |
+| `parse-exception` | Parser crashed on malformed input | 语法错误 |
+
+**错误处理流程**：
+1. Renderer解析OpenUI Lang代码
+2. 发现错误 → 调用onError回调
+3. API将错误格式化为消息
+4. 发送给LLM（追加到对话历史）
+5. LLM重新生成修正后的OpenUI Lang
+6. Renderer重新渲染
+
+**LLM自纠错循环**：
+
+```
+User: 提交申请
+  ↓
+LLM: 输出OpenUI Lang
+  ↓
+Renderer: 解析 → 发现错误（unknown-component）
+  ↓
+onError: 格式化错误消息
+  ↓
+API: 发送错误给LLM: "Fix these errors: [unknown-component] 'UnknownForm' not found"
+  ↓
+LLM: 重新生成正确的OpenUI Lang
+  ↓
+Renderer: 成功渲染
+```
+
+**实现要点**：
+- 错误消息必须清晰具体（包含statementId）
+- 错误发送给LLM时使用明确的指令："Fix these errors"
+- 自纠错循环最多3轮（避免无限循环）
+- 超过3轮错误仍未修复 → 显示友好错误提示给用户
+
+**相关文档**：`docs/references/openui/openui-lang/renderer.mdx`
+
 **工作流程**：
 ```
 LLM输出 OpenUI Lang → UIMessage.parts → 提取文本 → Renderer解析 → 渲染 → 用户交互
