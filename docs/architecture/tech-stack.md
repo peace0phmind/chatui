@@ -1164,6 +1164,34 @@ Database
 
 ---
 
+## 常见问题与调试指南
+
+**详细文档**：`docs/references/openui/openui-lang/troubleshooting.mdx`
+
+### 常见问题速查
+
+| 问题 | 原因 | 解决方案 |
+|------|------|---------|
+| **"Component was defined with a Zod 3 schema"** | Zod版本不兼容 | 使用`import { z } from "zod/v4"` |
+| **"Extra arguments being dropped"** | 位置参数超限 | 检查组件props定义是否匹配 |
+| **"Component not appearing"** | 组件未注册或props错误 | 检查library是否包含该组件 |
+| **"Count(arr) doesn't work"** | OpenUI Lang不支持Count | 使用JavaScript计数逻辑 |
+| **"Nothing renders"** | 缺少root statement | 确保`root = Component(...)`存在 |
+| **"Styles not loading"** | CSS未导入 | 导入`@openuidev/react-ui/components.css` |
+| **"Parse failed"** | OpenUI Lang语法错误 | 检查语法是否符合specification-v05 |
+
+### 调试流程
+
+1. 查看Renderer.onError回调返回的错误信息
+2. 对照troubleshooting文档定位问题
+3. 检查OpenUI Lang语法是否符合规范
+4. 验证组件props定义是否匹配调用参数
+5. 确认CSS和root配置正确
+
+**相关文档**：`docs/references/openui/openui-lang/troubleshooting.mdx`
+
+---
+
 ## 更新日志
 
 - **2026-04-18**：创建本文档，详细说明各技术栈职责
