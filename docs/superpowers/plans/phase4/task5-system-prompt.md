@@ -4,8 +4,8 @@
 - Create: `generated/system-prompt.txt`（System Prompt文本）
 - Create: `generated/system-prompt.ts`（System Prompt模块导出）
 - Create: `scripts/generate-system-prompt.ts`（Prompt生成脚本）
-- Reference: `docs/references/OpenUI-component-definition-analysis.md`（CLI生成方式）
-- Reference: `docs/references/OpenUI-integration-guide.md`（System Prompt用途）
+- Reference: `docs/references/openui/openui-lang/defining-components.mdx`（CLI生成方式）
+- Reference: `docs/references/openui/chat/nextjs.mdx`（System Prompt用途）
 
 ---
 

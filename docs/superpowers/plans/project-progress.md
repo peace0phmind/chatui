@@ -295,10 +295,10 @@
 - [Session管理设计](../../specs/session-management.md)
 
 ### 参考文档
-- [OpenUI官方文档](../../references/OpenUI-thesysdev-official-documentation.md)
-- [OpenUI集成指南](../../references/OpenUI-integration-guide.md)
-- [OpenUI组件定义分析](../../references/OpenUI-component-definition-analysis.md)
-- [Vercel AI SDK文档摘要](../../references/Vercel-AI-SDK-documentation-summary.md)
+- [OpenUI官方文档](../../references/openui/AGENTS.md)（导航索引）
+- [OpenUI集成指南](../../references/openui/chat/nextjs.mdx)
+- [OpenUI组件定义](../../references/openui/openui-lang/defining-components.mdx)
+- [Vercel AI Chat示例](../../references/openui/openui-lang/examples/vercel-ai-chat.mdx)
 
 ### 实施计划文档
 - [Phase 1实施计划](./phase1-infrastructure-setup.md) ✅ 已完成

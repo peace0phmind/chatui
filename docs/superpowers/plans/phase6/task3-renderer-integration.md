@@ -3,9 +3,9 @@
 **Files:**
 - Modify: `components/chat/MessageList.tsx`（Renderer优化）
 - Create: `lib/openui-integration.ts`（OpenUI集成工具）
-- Reference: `docs/references/OpenUI-integration-guide.md`（Renderer使用）
-- Reference: `docs/references/OpenUI-vercel-ai-chat-example-analysis.md`（正确集成方式）
-- Reference: `docs/references/OpenUI-component-definition-analysis.md`（组件定义）
+- Reference: `docs/references/openui/chat/nextjs.mdx`（Renderer使用）
+- Reference: `docs/references/openui/openui-lang/examples/vercel-ai-chat.mdx`（正确集成方式）
+- Reference: `docs/references/openui/openui-lang/defining-components.mdx`（组件定义）
 
 ---
 
@@ -22,8 +22,8 @@
 - [ ] **阅读参考文档**
 
 重点阅读：
-- `docs/references/OpenUI-vercel-ai-chat-example-analysis.md`（行87-106，Renderer Props）
-- `docs/references/OpenUI-component-definition-analysis.md`（组件定义）
+- `docs/references/openui/openui-lang/examples/vercel-ai-chat.mdx`（行87-106，Renderer Props）
+- `docs/references/openui/openui-lang/defining-components.mdx`（组件定义）
 
 **核心要点**:
 1. **组件名称**：`<Renderer />`（不是 `<OpenUIRenderer>`）

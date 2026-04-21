@@ -3,8 +3,8 @@
 **Files:**
 - Create: `lib/openui-library.ts`（OpenUI Library对象）
 - Create: `tests/openui/library.test.ts`（Library测试）
-- Reference: `docs/references/OpenUI-component-definition-analysis.md`（createLibrary规范）
-- Reference: `docs/references/OpenUI-integration-guide.md`（集成方式）
+- Reference: `docs/references/openui/openui-lang/defining-components.mdx`（createLibrary规范）
+- Reference: `docs/references/openui/chat/nextjs.mdx`（集成方式）
 
 ---
 

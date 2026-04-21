@@ -2,7 +2,7 @@
 
 **Files:**
 - Create: `app/api/chat/route.ts`（AI对话API）
-- Reference: `docs/references/Vercel-AI-SDK-documentation-summary.md`
+- Reference: `docs/references/openui/chat/hooks.mdx`
 - Reference: `docs/specs/workflow.md`
 
 ---

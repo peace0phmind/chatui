@@ -265,7 +265,7 @@ npx @openuidev/cli@latest generate lib/openui-library.ts --out generated/system-
 
 ### OpenUI组件定义规范
 
-参考 `docs/references/OpenUI-component-definition-analysis.md`:
+参考 `docs/references/openui/openui-lang/defining-components.mdx`:
 - 必需字段：name、props、description、component
 - props使用Zod schema定义
 - component为React渲染器函数
@@ -297,8 +297,8 @@ const systemPrompt = generatePrompt(library, options);
 
 **输入依赖**:
 - Phase 3完成（Markdown解析器生成组件定义）
-- `docs/references/OpenUI-component-definition-analysis.md`（OpenUI规范）
-- `docs/references/OpenUI-integration-guide.md`（集成方式）
+- `docs/references/openui/openui-lang/defining-components.mdx`（OpenUI规范）
+- `docs/references/openui/chat/nextjs.mdx`（集成方式）
 - `docs/specs/data-model.md`（Zod Schema参考）
 - Shadcn UI已配置（Phase 1完成）
 

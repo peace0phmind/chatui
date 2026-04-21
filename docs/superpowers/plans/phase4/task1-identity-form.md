@@ -4,7 +4,7 @@
 - Create: `components/openui/IdentityForm.tsx`（OpenUI组件定义）
 - Create: `components/ui/IdentityFormComponent.tsx`（Shadcn UI渲染器）
 - Create: `tests/openui/IdentityForm.test.tsx`（组件测试）
-- Reference: `docs/references/OpenUI-component-definition-analysis.md`（组件定义规范）
+- Reference: `docs/references/openui/openui-lang/defining-components.mdx`（组件定义规范）
 - Reference: `docs/specs/data-model.md`（Zod Schema参考，行173-200）
 
 ---
@@ -446,7 +446,7 @@ Task 1完成验收：
 - `tests/ui/IdentityFormComponent.test.tsx` - React渲染测试
 
 **参考的文件**：
-- `docs/references/OpenUI-component-definition-analysis.md` - OpenUI规范
+- `docs/references/openui/openui-lang/defining-components.mdx` - OpenUI规范
 - `docs/specs/data-model.md` - Zod Schema参考
 
 ---

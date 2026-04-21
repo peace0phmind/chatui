@@ -171,7 +171,7 @@ GET /api/flow/load?sessionId={sessionId}
 
 ### Vercel AI SDK使用
 
-参考 `docs/references/Vercel-AI-SDK-documentation-summary.md`:
+参考 `docs/references/openui/chat/hooks.mdx`:
 - 使用 `streamText()` 而非原生OpenAI API
 - 使用 `convertToModelMessages()` 转换消息格式
 - 使用 `toUIMessageStreamResponse()` 返回流

@@ -4,7 +4,7 @@
 - Create: `components/chat/ChatInterface.tsx`（聊天主组件）
 - Create: `components/chat/MessageList.tsx`（消息列表）
 - Create: `components/chat/InputBox.tsx`（输入框）
-- Reference: `docs/references/OpenUI-vercel-ai-chat-example-analysis.md`（消息显示）
+- Reference: `docs/references/openui/openui-lang/examples/vercel-ai-chat.mdx`（消息显示）
 - Reference: `docs/specs/workflow.md`（对话流程）
 
 ---

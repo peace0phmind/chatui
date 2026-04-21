@@ -2,8 +2,8 @@
 
 **Files:**
 - Create: `app/flows/[flowSlug]/page.tsx`（流程主页面）
-- Reference: `docs/references/OpenUI-integration-guide.md`（Renderer集成）
-- Reference: `docs/references/OpenUI-vercel-ai-chat-example-analysis.md`（useChat使用）
+- Reference: `docs/references/openui/chat/nextjs.mdx`（Renderer集成）
+- Reference: `docs/references/openui/openui-lang/examples/vercel-ai-chat.mdx`（useChat使用）
 - Reference: `docs/specs/workflow.md`（用户交互流程）
 
 ---

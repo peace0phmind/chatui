@@ -105,8 +105,8 @@ export default function FlowPage({ params }) {
 - [ ] 流式渲染支持
 
 **参考**:
-- docs/references/OpenUI-integration-guide.md
-- docs/references/OpenUI-vercel-ai-chat-example-analysis.md
+- docs/references/openui/chat/nextjs.mdx
+- docs/references/openui/openui-lang/examples/vercel-ai-chat.mdx
 
 ---
 

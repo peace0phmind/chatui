@@ -3,9 +3,9 @@
 **Files:**
 - Create: `lib/openui-generator.ts`（OpenUI Library生成器）
 - Modify: `scripts/test-parser.ts`（添加OpenUI生成测试）
-- Reference: `docs/references/OpenUI-integration-guide.md`（OpenUI集成指南）
-- Reference: `docs/references/OpenUI-component-definition-analysis.md`（组件定义分析）
-- Reference: `docs/references/OpenUI-thesysdev-official-documentation.md`（官方文档）
+- Reference: `docs/references/openui/chat/nextjs.mdx`（OpenUI集成指南）
+- Reference: `docs/references/openui/openui-lang/defining-components.mdx`（组件定义分析）
+- Reference: `docs/references/openui/AGENTS.md`（官方文档导航）
 
 ---
 
