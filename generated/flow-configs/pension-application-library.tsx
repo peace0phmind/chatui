@@ -103,6 +103,7 @@ const SpecialReviewFormDef = defineComponent({
 });
 
 export const PensionApplicationLibrary = createLibrary({
+  root: "Card",  // ← 添加root字段，指定Card作为入口组件
   components: [
     IdentityFormDef,
     BasicInfoFormDef,

@@ -79,6 +79,7 @@ export function generateFlowLibrary(flowConfig: FlowConfig): Library {
 
   // 创建Library（createLibrary需要对象格式）
   const library = createLibrary({
+    root: "Card",  // ← 添加root字段，默认使用Card作为入口
     components: components
   });
 
@@ -207,6 +208,7 @@ export function exportLibraryAsCode(
 
   // 导出Library
   code += `export const ${libraryName} = createLibrary({\n`;
+  code += `  root: "Card",  // ← 添加root字段\n`;
   code += `  components: [\n`;
   for (const node of flowConfig.nodes) {
     if (node.fields.length > 0) {
