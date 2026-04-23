@@ -181,6 +181,56 @@ ${flowConfig.nodes.map(node => `- ${node.nodeName} (${node.nodeId})`).join('\n')
 }
 
 /**
+ * Determine appropriate OpenUI component based on field characteristics
+ * @param field Field configuration
+ * @returns Component type identifier
+ */
+function determineOpenUIComponent(field: any): string {
+  // Check for component hints in description (e.g., "(Checkbox.Group)", "(Picker)")
+  const description = field.description || '';
+
+  // Check for Checkbox.Group hint
+  if (description.includes('Checkbox.Group') || description.includes('checkbox-group')) {
+    return 'checkbox-group';
+  }
+
+  // Check for Picker/Select hint
+  if (description.includes('Picker') || description.includes('选择')) {
+    return 'select';
+  }
+
+  // Check for enum values in validation (e.g., "枚举值："2"或"6"")
+  const validation = field.validation || '';
+  if (validation.includes('枚举值') || validation.includes('enum')) {
+    return 'select';
+  }
+
+  // Check for array type (multi-select scenario)
+  const type = field.type || '';
+  if (type === '数组' || type === 'array') {
+    return 'checkbox-group';
+  }
+
+  // Check for number type
+  if (type === '数字' || type === 'number' || type === '整数' || type === 'integer') {
+    return 'number';
+  }
+
+  // Check for file type
+  if (type === '文件' || type === 'file') {
+    return 'file';
+  }
+
+  // Check for textarea hint (e.g., "理由", "描述", "说明")
+  if (description.includes('理由') || description.includes('描述') || description.includes('说明')) {
+    return 'textarea';
+  }
+
+  // Default to text input
+  return 'text';
+}
+
+/**
  * 将生成的Library和System Prompt导出为TypeScript代码
  * @param flowConfig 流程配置
  * @param library OpenUI Library
@@ -201,7 +251,7 @@ export function exportLibraryAsCode(
 
   // Import OpenUI built-in components (all exported from main package)
   code += `// Import OpenUI built-in components\n`;
-  code += `import { Card, Input, FormControl, Label, Select, TextArea, Button } from '@openuidev/react-ui';\n\n`;
+  code += `import { Card, Input, FormControl, Label, Select, TextArea, Button, Checkbox } from '@openuidev/react-ui';\n\n`;
 
   // 导出组件定义（使用OpenUI内置组件）
   code += `// Component definitions using OpenUI built-in components\n`;
@@ -225,11 +275,24 @@ export function exportLibraryAsCode(
         code += `        <FormControl>\n`;
         code += `          <Label>${field.description}</Label>\n`; // Use description as label
 
-        // Use appropriate OpenUI component based on field.type
-        if (field.type === 'string' && field.description.includes('理由')) {
+        // Determine component type based on field characteristics
+        const componentType = determineOpenUIComponent(field);
+
+        // Use appropriate OpenUI component based on componentType
+        if (componentType === 'checkbox-group') {
+          code += `          <Checkbox.Group>\n`;
+          code += `            {/* Options will be populated from data */}\n`;
+          code += `          </Checkbox.Group>\n`;
+        } else if (componentType === 'select') {
+          code += `          <Select>\n`;
+          code += `            {/* Options will be populated from validation rules */}\n`;
+          code += `          </Select>\n`;
+        } else if (componentType === 'textarea') {
           code += `          <TextArea placeholder="请输入${field.description}" />\n`;
-        } else if (field.type === 'file') {
+        } else if (componentType === 'file') {
           code += `          <Input type="file" placeholder="请上传${field.description}" />\n`;
+        } else if (componentType === 'number') {
+          code += `          <Input type="number" placeholder="请输入${field.description}" />\n`;
         } else {
           code += `          <Input placeholder="请输入${field.description}" />\n`;
         }

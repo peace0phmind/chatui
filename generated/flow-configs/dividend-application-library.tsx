@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { DividendApplicationSchemas } from './dividend-application-schemas';
 
 // Import OpenUI built-in components
-import { Card, Input, FormControl, Label, Select, TextArea, Button } from '@openuidev/react-ui';
+import { Card, Input, FormControl, Label, Select, TextArea, Button, Checkbox } from '@openuidev/react-ui';
 
 // Component definitions using OpenUI built-in components
 const PolicyListEntryDef = defineComponent({
@@ -19,11 +19,13 @@ const PolicyListEntryDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>LB节点校验结果（"0"阻断，"1"通过）</Label>
-          <Input placeholder="请输入LB节点校验结果（"0"阻断，"1"通过）" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>校验结果描述（阻断原因）</Label>
-          <Input placeholder="请输入校验结果描述（阻断原因）" />
+          <TextArea placeholder="请输入校验结果描述（阻断原因）" />
         </FormControl>
         <FormControl>
           <Label>保全类型（红利领取）</Label>
@@ -56,7 +58,9 @@ const InfoInputFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>选择的险种列表（Checkbox.Group）</Label>
-          <Input placeholder="请输入选择的险种列表（Checkbox.Group）" />
+          <Checkbox.Group>
+            {/* Options will be populated from data */}
+          </Checkbox.Group>
         </FormControl>
         <FormControl>
           <Label>险种名称（显示字段）</Label>
@@ -64,35 +68,39 @@ const InfoInputFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>红利余额（元）- 从edorPolicyDetails接口返回</Label>
-          <Input placeholder="请输入红利余额（元）- 从edorPolicyDetails接口返回" />
+          <Input type="number" placeholder="请输入红利余额（元）- 从edorPolicyDetails接口返回" />
         </FormControl>
         <FormControl>
           <Label>临时结息（元）- 从edorPolicyDetails接口返回</Label>
-          <Input placeholder="请输入临时结息（元）- 从edorPolicyDetails接口返回" />
+          <Input type="number" placeholder="请输入临时结息（元）- 从edorPolicyDetails接口返回" />
         </FormControl>
         <FormControl>
           <Label>可领金额上限（派生字段）</Label>
-          <Input placeholder="请输入可领金额上限（派生字段）" />
+          <Input type="number" placeholder="请输入可领金额上限（派生字段）" />
         </FormControl>
         <FormControl>
           <Label>本次领取金额（元）- 用户输入</Label>
-          <Input placeholder="请输入本次领取金额（元）- 用户输入" />
+          <Input type="number" placeholder="请输入本次领取金额（元）- 用户输入" />
         </FormControl>
         <FormControl>
           <Label>总领取金额（元）- 各险种领取金额之和</Label>
-          <Input placeholder="请输入总领取金额（元）- 各险种领取金额之和" />
+          <Input type="number" placeholder="请输入总领取金额（元）- 各险种领取金额之和" />
         </FormControl>
         <FormControl>
           <Label>领取方式（"2"银行卡，"6"万能账户）</Label>
-          <Input placeholder="请输入领取方式（"2"银行卡，"6"万能账户）" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>XQ节点校验结果</Label>
-          <Input placeholder="请输入XQ节点校验结果" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>校验结果描述（阻断原因）</Label>
-          <Input placeholder="请输入校验结果描述（阻断原因）" />
+          <TextArea placeholder="请输入校验结果描述（阻断原因）" />
         </FormControl>
         <FormControl>
           <Label>反洗钱补充资料页面URL（checkStatus=3时返回）</Label>
@@ -100,7 +108,7 @@ const InfoInputFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>身份证影像件（checkStatus=4时需要）</Label>
-          <Input placeholder="请输入身份证影像件（checkStatus=4时需要）" />
+          <Input type="file" placeholder="请上传身份证影像件（checkStatus=4时需要）" />
         </FormControl>
         <Button>下一步</Button>
       </Card>
@@ -166,15 +174,19 @@ const ConfirmationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>领取总金额（元）</Label>
-          <Input placeholder="请输入领取总金额（元）" />
+          <Input type="number" placeholder="请输入领取总金额（元）" />
         </FormControl>
         <FormControl>
           <Label>领取方式：2-银行卡领取，6-万能账户领取</Label>
-          <Input placeholder="请输入领取方式：2-银行卡领取，6-万能账户领取" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>险种信息列表</Label>
-          <Input placeholder="请输入险种信息列表" />
+          <Checkbox.Group>
+            {/* Options will be populated from data */}
+          </Checkbox.Group>
         </FormControl>
         <FormControl>
           <Label>险种名称</Label>
@@ -182,11 +194,11 @@ const ConfirmationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>红利余额（元）</Label>
-          <Input placeholder="请输入红利余额（元）" />
+          <Input type="number" placeholder="请输入红利余额（元）" />
         </FormControl>
         <FormControl>
           <Label>该险种领取金额（元）</Label>
-          <Input placeholder="请输入该险种领取金额（元）" />
+          <Input type="number" placeholder="请输入该险种领取金额（元）" />
         </FormControl>
         <FormControl>
           <Label>银行卡信息（银行卡领取场景）</Label>
@@ -210,11 +222,11 @@ const ConfirmationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>转入保费比例（万能账户领取场景，getType=6时必填）</Label>
-          <Input placeholder="请输入转入保费比例（万能账户领取场景，getType=6时必填）" />
+          <Input type="number" placeholder="请输入转入保费比例（万能账户领取场景，getType=6时必填）" />
         </FormControl>
         <FormControl>
           <Label>初始费用（万能账户领取场景，getType=6时派生）</Label>
-          <Input placeholder="请输入初始费用（万能账户领取场景，getType=6时派生）" />
+          <Input type="number" placeholder="请输入初始费用（万能账户领取场景，getType=6时派生）" />
         </FormControl>
         <Button>下一步</Button>
       </Card>
@@ -235,19 +247,27 @@ const VerificationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>认证方式列表</Label>
-          <Input placeholder="请输入认证方式列表" />
+          <Checkbox.Group>
+            {/* Options will be populated from data */}
+          </Checkbox.Group>
         </FormControl>
         <FormControl>
           <Label>主要认证方式</Label>
-          <Input placeholder="请输入主要认证方式" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>次要认证方式（组合认证时存在）</Label>
-          <Input placeholder="请输入次要认证方式（组合认证时存在）" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>手机号列表（短信验证场景）</Label>
-          <Input placeholder="请输入手机号列表（短信验证场景）" />
+          <Checkbox.Group>
+            {/* Options will be populated from data */}
+          </Checkbox.Group>
         </FormControl>
         <FormControl>
           <Label>手机号码</Label>
@@ -279,7 +299,7 @@ const VerificationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>人脸识别得分</Label>
-          <Input placeholder="请输入人脸识别得分" />
+          <Input type="number" placeholder="请输入人脸识别得分" />
         </FormControl>
         <FormControl>
           <Label>可回溯码（提交申请前获取）</Label>
@@ -287,7 +307,9 @@ const VerificationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>申请提交状态</Label>
-          <Input placeholder="请输入申请提交状态" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>申请结果信息</Label>
@@ -295,7 +317,9 @@ const VerificationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>申请结果代码："1"-成功，"2"-失败</Label>
-          <Input placeholder="请输入申请结果代码："1"-成功，"2"-失败" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>申请结果消息</Label>
@@ -316,11 +340,15 @@ const ResultFormDef = defineComponent({
       <Card>
         <FormControl>
           <Label>申请状态：0=成功无需审批，2=成功需审批</Label>
-          <Input placeholder="请输入申请状态：0=成功无需审批，2=成功需审批" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>领取方式：2=银行卡，6=万能账户</Label>
-          <Input placeholder="请输入领取方式：2=银行卡，6=万能账户" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>结果信息，申请失败时包含失败原因</Label>
@@ -328,7 +356,9 @@ const ResultFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>结果代码：0=成功，2=失败</Label>
-          <Input placeholder="请输入结果代码：0=成功，2=失败" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <FormControl>
           <Label>H5渠道回调地址，用于返回保单列表</Label>
@@ -336,7 +366,9 @@ const ResultFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>渠道类型：APP或H5</Label>
-          <Input placeholder="请输入渠道类型：APP或H5" />
+          <Select>
+            {/* Options will be populated from validation rules */}
+          </Select>
         </FormControl>
         <Button>下一步</Button>
       </Card>

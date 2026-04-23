@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { PensionApplicationSchemas } from './pension-application-schemas';
 
 // Import OpenUI built-in components
-import { Card, Input, FormControl, Label, Select, TextArea, Button } from '@openuidev/react-ui';
+import { Card, Input, FormControl, Label, Select, TextArea, Button, Checkbox } from '@openuidev/react-ui';
 
 // Component definitions using OpenUI built-in components
 const IdentityFormDef = defineComponent({
@@ -72,8 +72,10 @@ const FileUploaderDef = defineComponent({
     return (
       <Card>
         <FormControl>
-          <Label>申请材料</Label>
-          <Input placeholder="请输入申请材料" />
+          <Label>申请材料文件列表</Label>
+          <Checkbox.Group>
+            {/* Options will be populated from data */}
+          </Checkbox.Group>
         </FormControl>
         <Button>下一步</Button>
       </Card>
@@ -93,8 +95,10 @@ const SpecialReviewFormDef = defineComponent({
           <TextArea placeholder="请输入申请理由" />
         </FormControl>
         <FormControl>
-          <Label>特殊情况证明</Label>
-          <Input placeholder="请输入特殊情况证明" />
+          <Label>特殊情况证明文件</Label>
+          <Checkbox.Group>
+            {/* Options will be populated from data */}
+          </Checkbox.Group>
         </FormControl>
         <Button>下一步</Button>
       </Card>
@@ -103,7 +107,7 @@ const SpecialReviewFormDef = defineComponent({
 });
 
 export const PensionApplicationLibrary = createLibrary({
-  root: "Card",  // ← 添加root字段，指定Card作为入口组件
+  root: "Card",  // ← 添加root字段
   components: [
     IdentityFormDef,
     BasicInfoFormDef,
