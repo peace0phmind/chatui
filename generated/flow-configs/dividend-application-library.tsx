@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { DividendApplicationSchemas } from './dividend-application-schemas';
 
 // Import OpenUI built-in components
-import { Card, Input, FormControl, Label, Select, TextArea, Button, Checkbox } from '@openuidev/react-ui';
+import { Card, Input, FormControl, Label, Select, TextArea, Button, CheckBoxGroup } from '@openuidev/react-ui';
 
 // Component definitions using OpenUI built-in components
 const PolicyListEntryDef = defineComponent({
@@ -57,10 +57,10 @@ const InfoInputFormDef = defineComponent({
           <Input placeholder="请输入保全类型（红利领取）" />
         </FormControl>
         <FormControl>
-          <Label>选择的险种列表（Checkbox.Group）</Label>
-          <Checkbox.Group>
+          <Label>选择的险种列表（CheckBoxGroup）</Label>
+          <CheckBoxGroup>
             {/* Options will be populated from data */}
-          </Checkbox.Group>
+          </CheckBoxGroup>
         </FormControl>
         <FormControl>
           <Label>险种名称（显示字段）</Label>
@@ -124,8 +124,8 @@ const PaymentInfoFormDef = defineComponent({
     return (
       <Card>
         <FormControl>
-          <Label>银行名称（如"中国工商银行"）</Label>
-          <Input placeholder="请输入银行名称（如"中国工商银行"）" />
+          <Label>银行名称（如：中国工商银行）</Label>
+          <Input placeholder="请输入银行名称" />
         </FormControl>
         <FormControl>
           <Label>银行代码（用于API调用）</Label>
@@ -184,9 +184,9 @@ const ConfirmationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>险种信息列表</Label>
-          <Checkbox.Group>
+          <CheckBoxGroup>
             {/* Options will be populated from data */}
-          </Checkbox.Group>
+          </CheckBoxGroup>
         </FormControl>
         <FormControl>
           <Label>险种名称</Label>
@@ -247,9 +247,9 @@ const VerificationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>认证方式列表</Label>
-          <Checkbox.Group>
+          <CheckBoxGroup>
             {/* Options will be populated from data */}
-          </Checkbox.Group>
+          </CheckBoxGroup>
         </FormControl>
         <FormControl>
           <Label>主要认证方式</Label>
@@ -265,9 +265,9 @@ const VerificationFormDef = defineComponent({
         </FormControl>
         <FormControl>
           <Label>手机号列表（短信验证场景）</Label>
-          <Checkbox.Group>
+          <CheckBoxGroup>
             {/* Options will be populated from data */}
-          </Checkbox.Group>
+          </CheckBoxGroup>
         </FormControl>
         <FormControl>
           <Label>手机号码</Label>
@@ -377,7 +377,6 @@ const ResultFormDef = defineComponent({
 });
 
 export const DividendApplicationLibrary = createLibrary({
-  root: "Card",  // ← 添加root字段
   components: [
     PolicyListEntryDef,
     InfoInputFormDef,
