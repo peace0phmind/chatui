@@ -33,7 +33,7 @@ const InfoInputFormDef = defineComponent({
   name: 'InfoInputForm',
   props: DividendApplicationSchemas['info-input'],
   description: '信息录入表单（险种选择+金额录入+领取方式），页面初始化调用edorPolicyDetails获取险种列表，点击确认触发endorRuleCheck(XQ)校验',
-  component: ({ props, updateProps }) => {
+  component: ({ props, renderNode }) => {
     // 初始化接口：自动调用edorPolicyDetails获取险种列表
     useEffect(() => {
       callMcpInterface('edorPolicyDetails', {
@@ -41,23 +41,23 @@ const InfoInputFormDef = defineComponent({
         contNo: props.contNo || '2026042100001'
       }).then(result => {
         if (result.success && result.data) {
-          const riskInfoList = result.data.riskInfoList || [];
-          updateProps({ riskInfoList });
+          // OpenUI allows direct props mutation
+          props.riskInfoList = result.data.riskInfoList || [];
 
           // 判断是否存在万能险种
-          const hasUniversalRisk = riskInfoList.some((risk: any) =>
+          const hasUniversalRisk = props.riskInfoList.some((risk: any) =>
             risk.riskType === '4' && risk.appFlag === '1' && !risk.invaliDate
           );
-          updateProps({ hasUniversalRisk });
+          props.hasUniversalRisk = hasUniversalRisk;
 
           // 根据万能险判断更新领取方式列表（前端字典码）
           if (hasUniversalRisk) {
-            updateProps({ payment: ['1', '2'] });  // 前端字典码："1"银行卡、"2"万能账户
+            props.payment = ['1', '2'];  // 前端字典码："1"银行卡、"2"万能账户
           } else {
-            updateProps({ payment: ['1'] });  // 仅银行卡
+            props.payment = ['1'];  // 仅银行卡
           }
           // 默认领取方式为银行卡（后端编码）
-          updateProps({ getType: '2' });
+          props.getType = '2';
         }
       });
     }, [props.contNo]);
@@ -68,32 +68,37 @@ const InfoInputFormDef = defineComponent({
     ).toFixed(2);
 
     // 用户勾选险种
-    const handleCheckboxChange = (checkedValues: string[]) => {
-      updateProps({ selectedRisks: checkedValues });
+    const handleCheckboxChange = (checked: boolean, riskCode: string) => {
+      if (checked) {
+        props.selectedRisks = [...(props.selectedRisks || []), riskCode];
+      } else {
+        props.selectedRisks = (props.selectedRisks || []).filter(r => r !== riskCode);
+      }
     };
 
     // 用户输入领取金额
     const handleAmountChange = (riskCode: string, amount: string) => {
       const existingInput = props.amountInputs.find(i => i.riskCode === riskCode);
-      const newInputs = existingInput
-        ? props.amountInputs.map(input =>
+      if (existingInput) {
+        props.amountInputs = props.amountInputs.map(input =>
             input.riskCode === riskCode ? { ...input, liveGetMoney: amount } : input
-          )
-        : [...props.amountInputs, { riskCode, liveGetMoney: amount }];
-      updateProps({ amountInputs: newInputs, sumGetMoney });
+          );
+      } else {
+        props.amountInputs = [...(props.amountInputs || []), { riskCode, liveGetMoney: amount }];
+      }
+      props.sumGetMoney = sumGetMoney;
     };
 
     // 用户选择领取方式（前端字典码 → 后端接口码映射）
     const handleGetTypeChange = (selectedPayment: string) => {
       // 前端字典码映射到后端接口码："1"(银行卡) → getType="2"，"2"(万能账户) → getType="6"
-      const getTypeValue = selectedPayment === '1' ? '2' : '6';
-      updateProps({ getType: getTypeValue });
+      props.getType = selectedPayment === '1' ? '2' : '6';
     };
 
     // 点击"确认"按钮：触发openui-action event
     const handleConfirm = () => {
-      // 使用当前payment值映射到后端getType
-      const backendGetType = props.payment[0] === '1' ? '2' : '6';
+      // 使用当前getType值
+      const backendGetType = props.getType;
       window.dispatchEvent(new CustomEvent('openui-action', {
         detail: {
           type: 'call_mcp_interface',
@@ -127,14 +132,8 @@ const InfoInputFormDef = defineComponent({
             {props.riskInfoList.map((risk: any) => (
               <CheckBoxItem
                 key={risk.riskCode}
-                checked={props.selectedRisks.includes(risk.riskCode)}
-                onCheckedChange={(checked: boolean) => {
-                  if (checked) {
-                    handleCheckboxChange([...props.selectedRisks, risk.riskCode]);
-                  } else {
-                    handleCheckboxChange(props.selectedRisks.filter(r => r !== risk.riskCode));
-                  }
-                }}
+                checked={(props.selectedRisks || []).includes(risk.riskCode)}
+                onCheckedChange={(checked: boolean) => handleCheckboxChange(checked, risk.riskCode)}
               >
                 {risk.riskName} - ¥{risk.maxGetMoney}
               </CheckBoxItem>
@@ -143,7 +142,7 @@ const InfoInputFormDef = defineComponent({
         </FormControl>
 
         {/* 金额输入（每个已勾选险种） */}
-        {props.selectedRisks.map(riskCode => {
+        {(props.selectedRisks || []).map(riskCode => {
           const risk = props.riskInfoList.find((r: any) => r.riskCode === riskCode);
           return (
             <FormControl key={riskCode}>
@@ -171,7 +170,7 @@ const InfoInputFormDef = defineComponent({
               <SelectValue placeholder={props.getType === '2' ? '银行卡领取' : '万能账户领取'} />
             </SelectTrigger>
             <SelectContent>
-              {props.payment.map(p => (
+              {(props.payment || ['1']).map(p => (
                 <SelectItem key={p} value={p}>
                   {p === '1' ? '银行卡领取' : '万能账户领取'}
                 </SelectItem>
@@ -186,7 +185,7 @@ const InfoInputFormDef = defineComponent({
             variant="primary"
             size="medium"
             onClick={handleConfirm}
-            disabled={props.selectedRisks.length === 0 || sumGetMoney === '0'}
+            disabled={(props.selectedRisks || []).length === 0 || sumGetMoney === '0'}
           >
             确认
           </Button>
@@ -201,26 +200,24 @@ const BankInfoFormDef = defineComponent({
   name: 'BankInfoForm',
   props: DividendApplicationSchemas['bank-info'],
   description: '银行卡信息表单，初始化调用existBankInfoList获取已有银行卡，点击下一步调用saveEdorApplyData(2)',
-  component: ({ props, updateProps }) => {
+  component: ({ props, renderNode }) => {
     // 初始化接口：调用existBankInfoList获取已有银行卡
     useEffect(() => {
       callMcpInterface('existBankInfoList', {
         businessType: 1  // 普通保单
       }).then(result => {
         if (result.success && result.data) {
-          updateProps({ bankList: result.data || [] });
+          props.bankList = result.data || [];
           // 默认填充第一张银行卡
           if (result.data.length > 0) {
             const firstBank = result.data[0];
-            updateProps({
-              bankInfo: {
-                bankCode: firstBank.bankCode,
-                bankName: firstBank.bankName,
-                bankAccNo: firstBank.custAct,
-                accName: firstBank.custName,
-                bankMobile: firstBank.mobile
-              }
-            });
+            props.bankInfo = {
+              bankCode: firstBank.bankCode,
+              bankName: firstBank.bankName,
+              bankAccNo: firstBank.custAct,
+              accName: firstBank.custName,
+              bankMobile: firstBank.mobile
+            };
           }
         }
       });
@@ -249,7 +246,7 @@ const BankInfoFormDef = defineComponent({
           <Label>选择银行卡</Label>
           <Select>
             <SelectTrigger>
-              <SelectValue placeholder={props.bankInfo.bankName || '请选择银行卡'} />
+              <SelectValue placeholder={props.bankInfo?.bankName || '请选择银行卡'} />
             </SelectTrigger>
             <SelectContent>
               {props.bankList.map((b: any) => (
@@ -263,17 +260,17 @@ const BankInfoFormDef = defineComponent({
 
         <FormControl>
           <Label>银行卡号</Label>
-          <Input value={props.bankInfo.bankAccNo} />
+          <Input value={props.bankInfo?.bankAccNo || ''} />
         </FormControl>
 
         <FormControl>
           <Label>持卡人姓名</Label>
-          <Input value={props.bankInfo.accName} />
+          <Input value={props.bankInfo?.accName || ''} />
         </FormControl>
 
         <FormControl>
           <Label>银行预留手机号</Label>
-          <Input value={props.bankInfo.bankMobile} />
+          <Input value={props.bankInfo?.bankMobile || ''} />
         </FormControl>
 
         <div className="mt-4">
@@ -291,14 +288,15 @@ const ConfirmationFormDef = defineComponent({
   name: 'ConfirmationForm',
   props: DividendApplicationSchemas['confirmation'],
   description: '信息确认表单，初始化调用queryEdorApplyData回显申请数据，点击确认跳转VerificationForm',
-  component: ({ props, updateProps }) => {
+  component: ({ props, renderNode }) => {
     // 初始化接口：调用queryEdorApplyData
     useEffect(() => {
       callMcpInterface('queryEdorApplyData', {
         edorOrderNo: props.edorOrderNo
       }).then(result => {
         if (result.success && result.data) {
-          updateProps(result.data);
+          // Update props with data
+          Object.assign(props, result.data);
         }
       });
     }, [props.edorOrderNo]);
@@ -320,7 +318,7 @@ const ConfirmationFormDef = defineComponent({
           <div>本次申请金额: ¥{props.sumGetMoney}</div>
           <div>领取至: {props.getType === '2' ? '银行卡' : '万能账户'}</div>
           {props.getType === '2' && props.bankInfo && (
-            <div>收款银行卡: {props.bankInfo.bankName} ({props.bankInfo.bankAccNo.slice(-4)})</div>
+            <div>收款银行卡: {props.bankInfo.bankName} ({props.bankInfo.bankAccNo?.slice(-4)})</div>
           )}
         </Card>
 
@@ -353,7 +351,7 @@ const VerificationFormDef = defineComponent({
   name: 'VerificationForm',
   props: DividendApplicationSchemas['verification'],
   description: '身份验证表单，初始化调用getMultRiskEdorAuth + getPhoneList，验证成功后点击提交申请触发edorSubmit',
-  component: ({ props, updateProps }) => {
+  component: ({ props, renderNode }) => {
     // 初始化接口：自动调用getMultRiskEdorAuth获取认证方式
     useEffect(() => {
       callMcpInterface('getMultRiskEdorAuth', {
@@ -361,7 +359,7 @@ const VerificationFormDef = defineComponent({
         contNo: props.contNo || '2026042100001'
       }).then(result => {
         if (result.success && result.data) {
-          updateProps({ method: result.data.method || ['1'] });
+          props.method = result.data.method || ['1'];
         }
       });
     }, []);
@@ -371,7 +369,7 @@ const VerificationFormDef = defineComponent({
       if (props.method[0] === '1') {
         callMcpInterface('getPhoneList', {}).then(result => {
           if (result.success && result.data) {
-            updateProps({ phoneList: result.data.phoneList || [] });
+            props.phoneList = result.data.phoneList || [];
           }
         });
       }
@@ -399,7 +397,7 @@ const VerificationFormDef = defineComponent({
           <div>
             <FormControl>
               <Label>选择手机号</Label>
-              <Select onValueChange={(value: string) => updateProps({ selectedPhone: value })}>
+              <Select onValueChange={(value: string) => props.selectedPhone = value}>
                 <SelectTrigger>
                   <SelectValue placeholder={props.selectedPhone || '请选择手机号'} />
                 </SelectTrigger>
@@ -415,8 +413,8 @@ const VerificationFormDef = defineComponent({
             <FormControl>
               <Label>短信验证码</Label>
               <Input
-                value={props.smsCode}
-                onChange={(e: any) => updateProps({ smsCode: e.target.value })}
+                value={props.smsCode || ''}
+                onChange={(e: any) => props.smsCode = e.target.value}
               />
             </FormControl>
           </div>
@@ -443,7 +441,7 @@ const ResultPageDef = defineComponent({
   name: 'ResultPage',
   props: DividendApplicationSchemas['result'],
   description: '申请结果页面，显示申请成功/失败、提示信息、后续操作指引',
-  component: ({ props }) => {
+  component: ({ props, renderNode }) => {
     return (
       <div className="w-full space-y-4 p-4 text-center">
         <div className={`text-2xl font-bold mb-4 ${props.success ? 'text-green-600' : 'text-red-600'}`}>
