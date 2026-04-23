@@ -28,6 +28,31 @@ const ComponentRendererMap: Record<string, any> = {
   'SubmitConfirmation': {
     description: '提交确认组件，用于显示所有已填写信息并确认提交',
     renderPlaceholder: '<SubmitConfirmationPlaceholder />'
+  },
+  // Dividend Application Components
+  'PolicyListEntry': {
+    description: '保单列表入口组件，显示保单列表并调用LB节点规则校验',
+    renderPlaceholder: '<PolicyListEntryPlaceholder />'
+  },
+  'InfoInputForm': {
+    description: '信息录入表单组件，险种选择、领取金额录入、领取方式选择，触发XQ节点规则校验',
+    renderPlaceholder: '<InfoInputFormPlaceholder />'
+  },
+  'PaymentInfoForm': {
+    description: '收付费信息表单组件，填写银行卡信息（银行卡领取场景）',
+    renderPlaceholder: '<PaymentInfoFormPlaceholder />'
+  },
+  'ConfirmationForm': {
+    description: '信息确认组件，显示领取详情、险种详情、银行卡信息、万能账户费用提示',
+    renderPlaceholder: '<ConfirmationFormPlaceholder />'
+  },
+  'VerificationForm': {
+    description: '身份识别组件，获取认证方式并执行短信或人脸验证',
+    renderPlaceholder: '<VerificationFormPlaceholder />'
+  },
+  'ResultForm': {
+    description: '申请结果组件，显示申请成功/失败，edorStatus+getType组合提示',
+    renderPlaceholder: '<ResultFormPlaceholder />'
   }
 };
 
