@@ -1,12 +1,3 @@
----
-name: policy-list-entry
-description: 保单列表入口节点配置。LB节点规则校验，判断保单是否符合红利领取条件，checkStatus阻断或通过。
-metadata:
-  nodeId: "policy-list-entry"
-  nodeName: "保单列表入口"
-  componentName: "PolicyListEntry"
-  executionOrder: 1
----
 
 # 保单列表入口节点配置
 
