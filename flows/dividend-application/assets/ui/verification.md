@@ -7,6 +7,8 @@
 - **组件名称**: `VerificationForm`
 - **执行顺序**: 第5个节点
 - **触发条件**: 从 `confirmation` 节点（信息确认页）路由
+- **前置节点**: confirmation（信息确认节点）
+- **后置节点**: result（申请结果节点）
 
 ## 字段定义
 
@@ -242,6 +244,8 @@
 **详细路由规则**: 见 [../../references/routing-rules.md](../../references/routing-rules.md) → "身份识别节点路由"
 
 ## API接口列表
+
+> 本节点采用详细文档格式描述API接口，每个接口单独章节说明，信息更完整。
 
 ### getMultRiskEdorAuth
 
