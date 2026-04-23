@@ -32,7 +32,8 @@ class HttpPostTransport implements Transport {
       return;
     }
 
-    console.log('MCP Transport sending:', JSON.stringify(message, null, 2));
+    console.log('MCP Transport sending to:', this.url);
+    console.log('Message:', JSON.stringify(message, null, 2));
 
     try {
       const response = await fetch(this.url, {
@@ -43,8 +44,12 @@ class HttpPostTransport implements Transport {
         body: JSON.stringify(message),
       });
 
+      console.log('MCP Transport response status:', response.status);
+
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        const errorText = await response.text();
+        console.error('MCP Transport HTTP error:', response.status, errorText);
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
       }
 
       const result = await response.json();
@@ -55,10 +60,15 @@ class HttpPostTransport implements Transport {
         this.onmessage(result as JSONRPCMessage);
       }
     } catch (error) {
-      console.error('MCP Transport error:', error);
+      console.error('MCP Transport fetch error:', error);
+      console.error('Error type:', error instanceof TypeError ? 'TypeError (network/CORS)' : error.constructor.name);
+      console.error('URL:', this.url);
+      console.error('Message:', message);
+
       if (this.onerror) {
         this.onerror(error instanceof Error ? error : new Error(String(error)));
       }
+      throw error;
     }
   }
 
