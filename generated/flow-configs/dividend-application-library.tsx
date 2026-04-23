@@ -4,7 +4,7 @@ import { DividendApplicationSchemas } from './dividend-application-schemas';
 
 // Import OpenUI built-in components
 import { Card, Input, FormControl, Label, Button, CheckBoxGroup, CheckBoxItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@openuidev/react-ui';
-import { callMcpInterface } from '@/lib/mcp-client';
+import { callMcpInterface } from '@/lib/mcp-client-simple';
 import { useEffect } from 'react';
 
 // Card component definition (root container)
