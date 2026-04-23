@@ -5,6 +5,7 @@ import { Renderer } from '@openuidev/react-lang';
 import { ThemeProvider } from '@openuidev/react-ui';
 import { useState, useRef, useEffect } from 'react';
 import { DefaultChatTransport } from 'ai';
+import { useSearchParams } from 'next/navigation';
 import { callMcpInterface } from '@/lib/mcp-client';
 
 // Import generated configurations
@@ -21,8 +22,8 @@ export default function DividendApplicationPage() {
     currentForm: ''
   });
 
-  // Get contNo from URL params
-  const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+  // Get contNo from URL params using useSearchParams hook
+  const searchParams = useSearchParams();
   const contNo = searchParams.get('contNo') || '2026042100001';
 
   const { messages, sendMessage, status, error, regenerate } = useChat({
