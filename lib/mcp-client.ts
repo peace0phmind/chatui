@@ -120,29 +120,3 @@ export async function callMcpInterface(interfaceName: string, params: any): Prom
     };
   }
 }
-
-// Call MCP Tool interface
-export async function callMcpInterface(interfaceName: string, params: any): Promise<any> {
-  const client = await initMcpClient();
-
-  try {
-    const result = await client.callTool({
-      name: interfaceName,
-      arguments: params
-    });
-
-    console.log(`MCP Tool ${interfaceName} called successfully`);
-    console.log('Result:', result);
-
-    return {
-      success: true,
-      data: result.content
-    };
-  } catch (error) {
-    console.error(`MCP Tool ${interfaceName} call failed:`, error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Unknown error'
-    };
-  }
-}
