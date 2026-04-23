@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { DividendApplicationSchemas } from './dividend-application-schemas';
 
 // Import OpenUI built-in components
-import { Card, Input, FormControl, Label, Button, Checkbox, Picker } from '@openuidev/react-ui';
+import { Card, Input, FormControl, Label, Button, CheckBoxGroup, CheckBoxItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@openuidev/react-ui';
 import { callMcpInterface } from '@/lib/mcp-client';
 import { useEffect } from 'react';
 
@@ -123,16 +123,23 @@ const InfoInputFormDef = defineComponent({
         {/* 险种列表 */}
         <FormControl>
           <Label>选择领取险种</Label>
-          <Checkbox.Group
-            value={props.selectedRisks}
-            onChange={handleCheckboxChange}
-          >
+          <CheckBoxGroup>
             {props.riskInfoList.map((risk: any) => (
-              <Checkbox key={risk.riskCode} value={risk.riskCode}>
+              <CheckBoxItem
+                key={risk.riskCode}
+                checked={props.selectedRisks.includes(risk.riskCode)}
+                onCheckedChange={(checked: boolean) => {
+                  if (checked) {
+                    handleCheckboxChange([...props.selectedRisks, risk.riskCode]);
+                  } else {
+                    handleCheckboxChange(props.selectedRisks.filter(r => r !== risk.riskCode));
+                  }
+                }}
+              >
                 {risk.riskName} - ¥{risk.maxGetMoney}
-              </Checkbox>
+              </CheckBoxItem>
             ))}
-          </Checkbox.Group>
+          </CheckBoxGroup>
         </FormControl>
 
         {/* 金额输入（每个已勾选险种） */}
@@ -159,17 +166,18 @@ const InfoInputFormDef = defineComponent({
         {/* 领取方式选择 */}
         <FormControl>
           <Label>领取方式</Label>
-          <Picker
-            columns={[props.payment.map(p => p === '1' ? '银行卡' : '万能账户')]}
-            onConfirm={(value: any) => {
-              const selectedPayment = props.payment.find(p =>
-                (p === '1' && value[0] === '银行卡') || (p === '2' && value[0] === '万能账户')
-              );
-              if (selectedPayment) handleGetTypeChange(selectedPayment);
-            }}
-          >
-            {(props.getType === '2' ? '银行卡领取' : '万能账户领取')}
-          </Picker>
+          <Select onValueChange={(value: string) => handleGetTypeChange(value)}>
+            <SelectTrigger>
+              <SelectValue placeholder={props.getType === '2' ? '银行卡领取' : '万能账户领取'} />
+            </SelectTrigger>
+            <SelectContent>
+              {props.payment.map(p => (
+                <SelectItem key={p} value={p}>
+                  {p === '1' ? '银行卡领取' : '万能账户领取'}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </FormControl>
 
         {/* 确认按钮 */}
@@ -239,9 +247,18 @@ const BankInfoFormDef = defineComponent({
       <div className="w-full space-y-4 p-4">
         <FormControl>
           <Label>选择银行卡</Label>
-          <Picker columns={[props.bankList.map((b: any) => `${b.bankName}(${b.custAct.slice(-4)})`)]}>
-            {(props.bankInfo.bankName || '请选择银行卡')}
-          </Picker>
+          <Select>
+            <SelectTrigger>
+              <SelectValue placeholder={props.bankInfo.bankName || '请选择银行卡'} />
+            </SelectTrigger>
+            <SelectContent>
+              {props.bankList.map((b: any) => (
+                <SelectItem key={b.bankCode} value={b.bankCode}>
+                  {b.bankName} ({b.custAct.slice(-4)})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </FormControl>
 
         <FormControl>
@@ -382,12 +399,18 @@ const VerificationFormDef = defineComponent({
           <div>
             <FormControl>
               <Label>选择手机号</Label>
-              <Picker
-                columns={[props.phoneList.map((p: any) => p.phone)]}
-                onConfirm={(value: any) => updateProps({ selectedPhone: value[0] })}
-              >
-                {(props.selectedPhone || '请选择手机号')}
-              </Picker>
+              <Select onValueChange={(value: string) => updateProps({ selectedPhone: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder={props.selectedPhone || '请选择手机号'} />
+                </SelectTrigger>
+                <SelectContent>
+                  {props.phoneList.map((p: any) => (
+                    <SelectItem key={p.phone} value={p.phone}>
+                      {p.phone}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </FormControl>
             <FormControl>
               <Label>短信验证码</Label>

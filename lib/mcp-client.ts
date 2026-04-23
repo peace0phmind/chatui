@@ -1,8 +1,35 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { HttpServletStreamableTransport } from '@modelcontextprotocol/sdk/client/http.js';
+import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 
 // MCP Client instance
 let mcpClient: Client | null = null;
+
+// Simple HTTP Transport implementation (stub for testing)
+// TODO: Implement proper SSE or HTTP transport
+class SimpleHttpTransport implements Transport {
+  private url: string;
+
+  constructor(options: { url: string }) {
+    this.url = options.url;
+  }
+
+  async start(): Promise<void> {
+    console.log('MCP Transport started (stub implementation)');
+  }
+
+  async send(message: any, options?: any): Promise<void> {
+    console.log('MCP Transport send (stub):', message);
+  }
+
+  async close(): Promise<void> {
+    console.log('MCP Transport closed (stub)');
+  }
+
+  onclose?: () => void;
+  onerror?: (error: Error) => void;
+  onmessage?: (message: any, extra?: any) => void;
+  sessionId?: string;
+}
 
 // Initialize MCP Client
 export async function initMcpClient(): Promise<Client> {
@@ -15,12 +42,12 @@ export async function initMcpClient(): Promise<Client> {
     { capabilities: { tools: {} } }
   );
 
-  const transport = new HttpServletStreamableTransport({
+  const transport = new SimpleHttpTransport({
     url: 'http://localhost:8080/mcp'
   });
 
   await mcpClient.connect(transport);
-  console.log('MCP Client connected to ApiGateway');
+  console.log('MCP Client initialized (stub transport)');
 
   return mcpClient;
 }
