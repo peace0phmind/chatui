@@ -4,8 +4,10 @@
 
 - **节点ID**: `payment-info`
 - **节点名称**: 收付费信息
-- **组件名称**: `PaymentInfoForm`
+- **建议组件名称**: `PaymentInfoForm`
 - **执行顺序**: 第3个节点
+- **前置节点**: info-input（信息录入节点）
+- **后置节点**: confirmation（信息确认节点）
 - **触发条件**: 从 `info-input` 节点路由，**仅 getType=2 场景**（银行卡场景）
 - **跳过条件**: **getType=6 场景**（万能账户领取）直接路由到 `confirmation` 节点
 
@@ -135,6 +137,51 @@
 
 ---
 
+## API接口列表
+
+| 接口名称 | 接口功能 | 调用时机 | 请求参数 | 响应数据 |
+|---------|---------|---------|---------|---------|
+| existBankInfoList | 查询已签约银行卡列表 | 节点加载时 | contNo | 已签约银行卡列表（bankName、bankCode、bankAccNo、bankAccName、bankMobile） |
+| bankList | 查询银行列表 | 用户点击新增银行卡时 | 无请求参数 | 银行列表（bankName、bankCode） |
+| normalBankSign | 发送银行签约验证码 | 用户点击"发送验证码"按钮时 | bankCode、bankAccNo、bankAccName、bankMobile | 验证码发送结果、倒计时时间 |
+| bankSignCodeSubmit | 确认银行签约 | 用户输入验证码后提交时 | bankCode、bankAccNo、bankAccName、bankMobile、verifyCode | 签约结果（success/failure）、签约失败原因 |
+| bankCardAuthentication | 银行卡鉴权 | 银行签约成功后 | bankCode、bankAccNo、bankAccName、bankMobile | 鉴权结果（success/failure）、鉴权失败原因 |
+| saveEdorApplyData | 保存银行卡信息 | 银行卡鉴权成功后 | saveType=2、bankName、bankCode、bankAccNo、bankAccName、bankMobile、isSigned | 保存结果（success/failure） |
+
+### API调用顺序
+
+**节点加载阶段**:
+1. 调用 `existBankInfoList` 接口查询已签约银行卡列表
+2. **如果** 存在已签约银行卡: 显示列表供用户选择
+3. **如果** 不存在已签约银行卡: 显示新增银行卡表单
+
+**用户选择已签约银行卡流程**:
+1. 用户从列表中选择已签约银行卡
+2. 记录银行卡信息（bankName、bankCode、bankAccNo、bankAccName、bankMobile）
+3. 设置 `isSigned = true`、`method = "signed"`
+4. 调用 `saveEdorApplyData(saveType=2)` 保存银行卡信息
+5. **路由到** `confirmation` 节点
+
+**用户新增银行卡流程**:
+1. 用户点击"新增银行卡"按钮
+2. 调用 `bankList` 接口查询银行列表
+3. 显示银行名称选择器（BankPicker组件）
+4. 用户填写银行卡信息（bankName、bankCode、bankAccNo、bankAccName、bankMobile）
+5. 设置 `isSigned = false`、`method = "new"`
+6. 用户点击"发送验证码"按钮
+7. 调用 `normalBankSign` 接口发送验证码
+8. 显示验证码输入框，开始60秒倒计时
+9. 用户输入验证码（verifyCode）
+10. 用户点击"确认"按钮
+11. 调用 `bankSignCodeSubmit` 接口确认签约
+12. **如果** 签约失败: 显示错误信息，允许重新发送验证码
+13. **如果** 签约成功: 调用 `bankCardAuthentication` 接口进行银行卡鉴权
+14. **如果** 鉴权失败: 显示错误信息，提示用户检查银行卡信息
+15. **如果** 鉴权成功: 调用 `saveEdorApplyData(saveType=2)` 保存银行卡信息
+16. **路由到** `confirmation` 节点
+
+---
+
 ## 用户界面提示
 
 ### 银行卡选择提示
@@ -190,8 +237,6 @@
 **鉴权失败**:
 - "银行卡鉴权失败，请检查银行卡信息"
 
----
-
 ## 实现要点
 
 ### 前端实现要点
@@ -242,8 +287,6 @@
 - 调用 `saveEdorApplyData(saveType=2)`
 - 保存银行卡信息到Session
 - 记录节点完成时间
-
----
 
 ## 测试要点
 
