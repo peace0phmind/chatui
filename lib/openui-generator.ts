@@ -102,9 +102,10 @@ export function generateFlowLibrary(flowConfig: FlowConfig): Library {
     return generateComponentDefinition(node);
   });
 
-  // 创建Library（createLibrary需要对象格式）
+  // 创建Library（使用第一个节点的组件作为root）
+  const rootComponent = flowConfig.nodes[0]?.component || "Card";
   const library = createLibrary({
-    root: "Card",  // ← 添加root字段，默认使用Card作为入口
+    root: rootComponent,
     components: components
   });
 

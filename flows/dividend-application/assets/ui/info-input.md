@@ -4,7 +4,7 @@
 
 - **节点ID**: `info-input`
 - **节点名称**: 信息录入
-- **建议组件名称**: `InfoInputForm`
+- **组件名称**: `InfoInputForm`
 - **执行顺序**: 第2个节点（信息录入节点）
 - **前置节点**: policy-list-entry（保单列表入口节点）
 - **后置节点**: payment-info（收付费信息节点，getType=2场景）或 confirmation（信息确认节点，getType=6场景）
@@ -17,7 +17,12 @@
 | contNo | 字符串 | 必填 | 保单号格式验证 | 保单号（从前序节点传递） |
 | edorType | 字符串 | 必填 | 固定值："DB" | 保全类型（红利领取） |
 | riskInfoList | 数组 | 必填 | 至少选择一个险种 | 选择的险种列表（Checkbox.Group） |
-| sumGetMoney | 数字 | 必填 | 最小值100，最大值红利余额+临时结息 | 领取金额（元） |
+| riskInfoList[].riskName | 字符串 | 必填 | 非空字符串 | 险种名称（显示字段） |
+| riskInfoList[].liveGetMoney | 数字 | 必填 | ≥ 0 | 红利余额（元）- 从edorPolicyDetails接口返回 |
+| riskInfoList[].tempInterest | 数字 | 必填 | ≥ 0 | 临时结息（元）- 从edorPolicyDetails接口返回 |
+| riskInfoList[].maxGetMoney | 数字 | 派生 | liveGetMoney + tempInterest | 可领金额上限（派生字段） |
+| riskInfoList[].getMoney | 数字 | 必填 | 最小值100，最大值maxGetMoney | 本次领取金额（元）- 用户输入 |
+| sumGetMoney | 数字 | 必填 | 最小值100，最大值红利余额+临时结息之和 | 总领取金额（元）- 各险种领取金额之和 |
 | getType | 字符串 | 必填 | 枚举值："2"或"6" | 领取方式（"2"银行卡，"6"万能账户） |
 | checkStatus | 字符串 | 必填 | 枚举值："0"、"1"、"2"、"3"、"4" | XQ节点校验结果 |
 | checkStatusDesc | 字符串 | 可选 | 无验证规则 | 校验结果描述（阻断原因） |
@@ -26,9 +31,27 @@
 
 ## 派生字段
 
-**无派生字段**
+### 可领金额上限（maxGetMoney）
 
-此节点不计算派生字段。所有字段均为用户输入或从API响应直接获取。
+**派生规则**:
+- `maxGetMoney = liveGetMoney + tempInterest`
+- 每个险种的可领金额上限 = 红利余额 + 临时结息
+- 从 `edorPolicyDetails` 接口返回数据计算
+
+**用途**:
+- 用于验证用户输入的领取金额是否超过上限
+- 用于界面显示"可领金额"提示
+
+### 总领取金额（sumGetMoney）
+
+**派生规则**:
+- `sumGetMoney = Σ riskInfoList[].getMoney`
+- 总领取金额 = 所有险种领取金额之和
+- 实时计算，动态更新
+
+**用途**:
+- 用于合计金额显示
+- 用于API提交数据
 
 ## 节点规则
 

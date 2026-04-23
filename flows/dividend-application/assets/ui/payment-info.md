@@ -4,7 +4,7 @@
 
 - **节点ID**: `payment-info`
 - **节点名称**: 收付费信息
-- **建议组件名称**: `PaymentInfoForm`
+- **组件名称**: `PaymentInfoForm`
 - **执行顺序**: 第3个节点
 - **前置节点**: info-input（信息录入节点）
 - **后置节点**: confirmation（信息确认节点）

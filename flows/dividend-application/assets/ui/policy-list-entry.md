@@ -5,7 +5,7 @@
 
 - **节点ID**: `policy-list-entry`
 - **节点名称**: 保单列表入口
-- **建议组件名称**: `PolicyListEntry`
+- **组件名称**: `PolicyListEntry`
 - **执行顺序**: 第1个节点（入口节点）
 - **前置节点**: 无（入口节点）
 - **后置节点**: info-input（信息录入节点）

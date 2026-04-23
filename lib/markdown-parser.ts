@@ -19,6 +19,7 @@ export interface NodeConfig {
   nodeName: string;
   component: string;
   fields: FieldConfig[];
+  derivedFields?: DerivedField[];  // 新增：派生字段列表
   rules: RuleConfig;
   nextNode?: string;
   triggerCondition?: string;
@@ -32,6 +33,16 @@ export interface FieldConfig {
   type: string;
   required: boolean;
   validation: string;
+  description: string;
+}
+
+/**
+ * 派生字段配置（新增）
+ */
+export interface DerivedField {
+  name: string;
+  type: string;
+  calculation: string;
   description: string;
 }
 
@@ -461,4 +472,432 @@ function extractNextNode(tokens: marked.Token[]): string | undefined {
     }
   }
   return undefined;
+}
+
+/**
+ * 解析Skill目录结构（新增）
+ * @param skillDirPath Skill目录路径
+ * @returns FlowConfig对象
+ */
+export function parseFlowSkill(skillDirPath: string): FlowConfig {
+  // 读取SKILL.md文件
+  const skillMdPath = join(skillDirPath, 'SKILL.md');
+  const skillMdContent = readFileSync(skillMdPath, 'utf-8');
+
+  // 解析YAML frontmatter提取元信息
+  const flowMeta = extractYAMLMeta(skillMdContent);
+
+  // 解析节点索引表格
+  const nodeIndexList = extractNodeIndex(skillMdContent);
+
+  // 按节点索引逐个读取节点文件
+  const nodes: NodeConfig[] = [];
+  for (const nodeIndex of nodeIndexList) {
+    const nodeFilePath = join(skillDirPath, nodeIndex.filePath);
+    const nodeContent = readFileSync(nodeFilePath, 'utf-8');
+    const nodeConfig = parseNodeMarkdown(nodeContent, nodeIndex);
+    nodes.push(nodeConfig);
+  }
+
+  return {
+    id: flowMeta.id,
+    name: flowMeta.name,
+    version: flowMeta.version,
+    audience: flowMeta.audience,
+    nodes
+  };
+}
+
+/**
+ * 从YAML frontmatter提取流程元信息（新增）
+ */
+function extractYAMLMeta(skillMd: string): {
+  id: string;
+  name: string;
+  version: string;
+  audience: string;
+} {
+  // 匹配YAML frontmatter块（---包围）
+  const frontmatterMatch = skillMd.match(/^---\n([\s\S]+?)\n---/);
+  if (!frontmatterMatch) {
+    throw new Error('Missing YAML frontmatter in SKILL.md');
+  }
+
+  const yamlContent = frontmatterMatch[1];
+
+  // 简化解析YAML（不使用yaml库）
+  const metadata = parseSimpleYAML(yamlContent);
+
+  // 从metadata中提取flowId（作为id）
+  const flowId = metadata.metadata?.flowId || metadata.name || '';
+  const version = metadata.metadata?.version || '1.0.0';
+  const audience = metadata.metadata?.targetAudience || '';
+
+  // 流程名称从第一个标题提取
+  const tokens = marked.lexer(skillMd);
+  const heading = tokens.find(t => t.type === 'heading' && t.depth === 1);
+  const name = heading ? getText(heading) : metadata.name || 'Unknown Flow';
+
+  return {
+    id: flowId,
+    name,
+    version,
+    audience
+  };
+}
+
+/**
+ * 简化YAML解析（支持嵌套对象）（新增）
+ */
+function parseSimpleYAML(yaml: string): Record<string, any> {
+  const result: Record<string, any> = {};
+  const lines = yaml.split('\n');
+
+  let currentKey = '';
+  let currentObject: Record<string, any> = {};
+  let inNestedObject = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+
+    if (!trimmed) continue;
+
+    // 匹配键值对（key: value）
+    const match = trimmed.match(/^(\w+):\s*(.*)$/);
+
+    if (match) {
+      const key = match[1];
+      const value = match[2];
+
+      // 判断是否进入嵌套对象
+      if (value === '' && lines[lines.indexOf(line) + 1]?.trim().startsWith('-')) {
+        // 嵌套对象开始（value为空，下一行是列表）
+        currentKey = key;
+        currentObject = {};
+        inNestedObject = true;
+      } else if (value === '') {
+        // 嵌套对象开始（value为空）
+        currentKey = key;
+        currentObject = {};
+        inNestedObject = true;
+      } else {
+        // 简单键值对
+        // 处理字符串值（去除引号）
+        let parsedValue = value;
+        if (value.startsWith('"') && value.endsWith('"')) {
+          parsedValue = value.slice(1, -1);
+        } else if (value.startsWith("'") && value.endsWith("'")) {
+          parsedValue = value.slice(1, -1);
+        } else if (value.startsWith('[')) {
+          // 处理数组（简化处理）
+          parsedValue = value.slice(1, -1).split(',').map(s => s.trim());
+        }
+
+        if (inNestedObject) {
+          currentObject[key] = parsedValue;
+        } else {
+          result[key] = parsedValue;
+        }
+      }
+    } else if (trimmed.startsWith('- ') && inNestedObject) {
+      // 嵌套对象中的列表项
+      const itemKey = trimmed.substring(2).trim();
+      currentObject[itemKey] = true;  // 列表项标记为true
+    }
+
+    // 嵌套对象结束条件：遇到非缩进行或文件结束
+    if (inNestedObject && !line.startsWith('  ') && !trimmed.startsWith('-') && trimmed !== '') {
+      result[currentKey] = currentObject;
+      inNestedObject = false;
+      currentKey = '';
+      currentObject = {};
+    }
+  }
+
+  // 处理最后一个嵌套对象
+  if (inNestedObject && Object.keys(currentObject).length > 0) {
+    result[currentKey] = currentObject;
+  }
+
+  return result;
+}
+
+/**
+ * 从节点索引表格提取节点列表（新增）
+ */
+function extractNodeIndex(skillMd: string): Array<{
+  nodeId: string;
+  nodeName: string;
+  filePath: string;
+  description: string;
+}> {
+  const tokens = marked.lexer(skillMd);
+
+  // 查找节点索引表格
+  const table = tokens.find(t => t.type === 'table') as marked.TableToken;
+  if (!table) {
+    throw new Error('Missing node index table in SKILL.md');
+  }
+
+  const nodes: Array<{
+    nodeId: string;
+    nodeName: string;
+    filePath: string;
+    description: string;
+  }> = [];
+
+  // 解析表格行（提取节点ID、名称、路径）
+  for (const row of table.rows) {
+    const cells = row.map(cell => getText(cell as marked.Token));
+
+    if (cells.length >= 5) {
+      // 提取节点ID（去除代码块标记）
+      const nodeId = cells[1].replace(/`/g, '').trim();
+
+      // 从markdown链接提取路径（如 [assets/ui/identity-verification.md](...)）
+      const pathCell = cells[3];
+      const pathMatch = pathCell.match(/\[([^\]]+)\]/);
+      const filePath = pathMatch ? pathMatch[1] : pathCell;
+
+      nodes.push({
+        nodeId,
+        nodeName: cells[2].trim(),
+        filePath: filePath.trim(),
+        description: cells[4].trim()
+      });
+    }
+  }
+
+  return nodes;
+}
+
+/**
+ * 解析单个节点Markdown文件（新增）
+ */
+function parseNodeMarkdown(nodeContent: string, nodeIndex?: {
+  nodeId: string;
+  nodeName: string;
+}): NodeConfig {
+  const tokens = marked.lexer(nodeContent);
+
+  // 提取节点信息（节点ID、组件名称）
+  const nodeInfo = extractNodeInfo(tokens, nodeIndex);
+
+  // 提取字段定义
+  const fields = extractFields(tokens);
+
+  // 提取派生字段（新增）
+  const derivedFields = extractDerivedFields(tokens);
+
+  // 提取规则定义
+  const rules = extractRules(tokens);
+
+  // 提取下一步节点
+  const nextNode = extractNextNode(tokens);
+
+  return {
+    nodeId: nodeInfo.nodeId,
+    nodeName: nodeInfo.nodeName,
+    component: nodeInfo.component,
+    fields,
+    derivedFields,  // ← 新增字段
+    rules,
+    nextNode
+  };
+}
+
+/**
+ * 提取节点基本信息（节点ID、组件名称）（修复）
+ */
+function extractNodeInfo(tokens: marked.Token[], nodeIndex?: {
+  nodeId: string;
+  nodeName: string;
+}): {
+  nodeId: string;
+  nodeName: string;
+  component: string;
+} {
+  // 查找"节点信息"章节（二级标题 ##）
+  let nodeInfoStart = -1;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.type === 'heading' && token.depth === 2) {
+      const headingText = getText(token);
+      if (headingText.includes('节点信息')) {
+        nodeInfoStart = i;
+        break;
+      }
+    }
+  }
+
+  if (nodeInfoStart !== -1) {
+    // 从节点信息章节后的列表项提取
+    let nodeId = '';
+    let nodeName = '';
+    let component = '';
+
+    // 查找章节后的第一个list token（跳过space tokens）
+    for (let i = nodeInfoStart + 1; i < tokens.length; i++) {
+      const token = tokens[i];
+
+      // 遇到下一个二级标题，停止
+      if (token.type === 'heading' && token.depth === 2) {
+        break;
+      }
+
+      // 找到list token，提取节点信息
+      if (token.type === 'list' && 'items' in token) {
+        const items = token.items as marked.ListItem[];
+        for (const item of items) {
+          const text = getText(item);
+
+          if (text.includes('节点ID')) {
+            const match = text.match(/\*?\*?节点ID\*?\*?:\s*`([^`]+)`/);
+            nodeId = match ? match[1] : '';
+          } else if (text.includes('节点名称')) {
+            const match = text.match(/\*?\*?节点名称\*?\*?:\s*([^\n`]+)/);
+            nodeName = match ? match[1].trim() : '';
+          } else if (text.includes('组件名称')) {
+            const match = text.match(/\*?\*?组件名称\*?\*?:\s*`([^`]+)`/);
+            component = match ? match[1] : '';
+          }
+        }
+        break;  // 找到list后停止
+      }
+    }
+
+    return {
+      nodeId: nodeId || (nodeIndex?.nodeId || ''),
+      nodeName: nodeName || (nodeIndex?.nodeName || ''),
+      component
+    };
+  }
+
+  // 如果没有节点信息章节，使用nodeIndex中的值
+  return {
+    nodeId: nodeIndex?.nodeId || '',
+    nodeName: nodeIndex?.nodeName || '',
+    component: ''
+  };
+}
+
+/**
+ * 辅助函数：根据章节名称查找章节内容（新增）
+ */
+function findSectionByText(tokens: marked.Token[], sectionName: string): marked.Token | null {
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.type === 'heading') {
+      const headingText = getText(token);
+      if (headingText.includes(sectionName)) {
+        // 返回下一个非heading token（章节内容）
+        for (let j = i + 1; j < tokens.length; j++) {
+          const nextToken = tokens[j];
+          if (nextToken.type !== 'heading' && nextToken.type !== 'space') {
+            return nextToken;
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * 提取派生字段定义（新增）
+ */
+function extractDerivedFields(tokens: marked.Token[]): DerivedField[] {
+  const derivedFields: DerivedField[] = [];
+
+  // 查找"派生字段计算"章节（二级标题 ##）
+  let derivedSectionStart = -1;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.type === 'heading' && token.depth === 2) {
+      const headingText = getText(token);
+      if (headingText.includes('派生字段')) {
+        derivedSectionStart = i;
+        break;
+      }
+    }
+  }
+
+  if (derivedSectionStart === -1) {
+    return derivedFields;  // 无派生字段章节
+  }
+
+  // 解析派生字段定义（三级标题 ###）
+  for (let i = derivedSectionStart + 1; i < tokens.length; i++) {
+    const token = tokens[i];
+
+    // 遇到下一个二级标题，停止解析
+    if (token.type === 'heading' && token.depth === 2) {
+      break;
+    }
+
+    // 解析三级标题（派生字段名称）
+    if (token.type === 'heading' && token.depth === 3) {
+      const fieldName = getText(token);
+
+      // 提取派生字段属性（列表项）
+      const fieldProps: Record<string, string> = {};
+
+      // 找下一个list token
+      for (let j = i + 1; j < tokens.length; j++) {
+        const nextToken = tokens[j];
+
+        if (nextToken.type === 'heading') {
+          break;  // 遇到下一个标题，停止
+        }
+
+        if (nextToken.type === 'list') {
+          const list = nextToken as marked.ListToken;
+          for (const item of list.items) {
+            const text = getText(item);
+
+            // 解析列表项：**属性名**: 值
+            const match = text.match(/\*\*([^*]+)\*\*:\s*([^\n]+)/);
+            if (match) {
+              const propName = match[1].trim();
+              let propValue = match[2].trim();
+
+              // 去除代码块标记
+              propValue = propValue.replace(/`/g, '');
+
+              fieldProps[propName] = propValue;
+            }
+          }
+          break;  // 找到list后停止
+        }
+      }
+
+      // 构建DerivedField对象
+      derivedFields.push({
+        name: fieldProps['字段名'] || fieldName,
+        type: fieldProps['字段类型'] || 'string',
+        calculation: fieldProps['计算方式'] || '',
+        description: fieldName
+      });
+    }
+  }
+
+  return derivedFields;
+}
+
+/**
+ * 辅助函数：读取文件（Node.js fs模块）
+ */
+function readFileSync(path: string, encoding: string): string {
+  // 在TypeScript中需要使用fs模块
+  // 这里使用动态导入，避免编译错误
+  const fs = require('fs');
+  return fs.readFileSync(path, encoding);
+}
+
+/**
+ * 辅助函数：拼接路径
+ */
+function join(...paths: string[]): string {
+  const path = require('path');
+  return path.join(...paths);
 }
