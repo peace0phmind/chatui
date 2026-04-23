@@ -125,11 +125,9 @@ form1 = InfoInputForm({ contNo: "保单号", selectedRisks: [], amountInputs: []
 
 ## 你的任务与交互逻辑
 
-### 1. 初始流程启动（模拟保单列表入口跳转）
+### 1. 初始流程启动
 
-当前skill从信息录入页开始，前端会发送消息：
-
-前端消息："用户从保单列表点击红利领取按钮，LB节点校验通过，请生成InfoInputForm"
+前端消息："领红利" 或 "用户从保单列表点击红利领取按钮，LB节点校验通过，请生成InfoInputForm"
 
 你应该：
 1. 输出InfoInputForm组件（险种选择+金额录入+领取方式）
