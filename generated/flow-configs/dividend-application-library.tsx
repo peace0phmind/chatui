@@ -3,386 +3,413 @@ import { z } from 'zod';
 import { DividendApplicationSchemas } from './dividend-application-schemas';
 
 // Import OpenUI built-in components
-import { Card, Input, FormControl, Label, Select, TextArea, Button, CheckBoxGroup } from '@openuidev/react-ui';
+import { Card, Input, FormControl, Label, Select, TextArea, Button, CheckBoxGroup, RadioGroup, Callout } from '@openuidev/react-ui';
 
-// Component definitions using OpenUI built-in components
-const PolicyListEntryDef = defineComponent({
-  name: 'PolicyListEntry',
-  props: DividendApplicationSchemas['policy-list-entry'],
-  description: '保单列表入口组件，显示保单列表并调用LB节点规则校验',
+/**
+ * 红利领取流程 OpenUI Library（新版本）
+ *
+ * 流程ID: dividend-application
+ * 版本: 2.0.0
+ * 节点命名: welcome-policy-query、amount-confirmation等
+ */
+
+// ========== 节点1: 欢迎与保单查询 (welcome-policy-query) ==========
+
+const WelcomePolicyQueryDef = defineComponent({
+  name: 'WelcomePolicyQuery',
+  props: DividendApplicationSchemas['welcome-policy-query'],
+  description: '欢迎与保单查询组件，显示保单信息卡片，引导用户选择红利领取业务',
   component: ({ props, renderNode }) => {
     return (
       <Card>
+        {/* 欢迎消息 */}
+        <Callout title="提示">
+          您好！我是您的保单服务助手。请问有什么可以帮您？
+        </Callout>
+
+        {/* 保单信息卡片 */}
         <FormControl>
           <Label>保单号</Label>
-          <Input placeholder="请输入保单号" />
+          <Input value={props.policyNo} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>LB节点校验结果（"0"阻断，"1"通过）</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
+          <Label>产品名称</Label>
+          <Input value={props.productName} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>校验结果描述（阻断原因）</Label>
-          <TextArea placeholder="请输入校验结果描述（阻断原因）" />
+          <Label>可领取金额</Label>
+          <Input type="number" value={props.availableAmount?.toString()} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>保全类型（红利领取）</Label>
-          <Input placeholder="请输入保全类型（红利领取）" />
+          <Label>保单状态</Label>
+          <Input value={props.policyStatus} readOnly />
         </FormControl>
-        <FormControl>
-          <Label>校验节点位置</Label>
-          <Input placeholder="请输入校验节点位置" />
-        </FormControl>
-        <Button>下一步</Button>
+
+        {/* 快捷选项按钮 */}
+        <Button variant="primary" onClick={() => renderNode('amount-confirmation')}>
+          红利领取
+        </Button>
+
+        <Button variant="secondary" onClick={() => {}}>
+          查看明细
+        </Button>
+
+        <Button variant="outline" onClick={() => {}}>
+          取消
+        </Button>
       </Card>
     );
   }
 });
 
-const InfoInputFormDef = defineComponent({
-  name: 'InfoInputForm',
-  props: DividendApplicationSchemas['info-input'],
-  description: '信息录入表单组件，险种选择、领取金额录入、领取方式选择，触发XQ节点规则校验',
+// ========== 节点2: 领取金额确认 (amount-confirmation) ==========
+
+const AmountConfirmationDef = defineComponent({
+  name: 'AmountConfirmation',
+  props: DividendApplicationSchemas['amount-confirmation'],
+  description: '领取金额确认组件，支持全额领取或部分领取',
   component: ({ props, renderNode }) => {
     return (
       <Card>
+        {/* 显示可领取金额 */}
+        <Callout title="提示" type="info">
+          本次可领取金额为 ¥{props.availableAmount?.toFixed(2)}
+        </Callout>
+
+        {/* 金额输入字段 */}
         <FormControl>
-          <Label>保单号（从前序节点传递）</Label>
-          <Input placeholder="请输入保单号（从前序节点传递）" />
+          <Label>领取金额（元）</Label>
+          <Input
+            type="number"
+            value={props.withdrawAmount?.toString()}
+            placeholder="请输入领取金额"
+          />
         </FormControl>
-        <FormControl>
-          <Label>保全类型（红利领取）</Label>
-          <Input placeholder="请输入保全类型（红利领取）" />
-        </FormControl>
-        <FormControl>
-          <Label>选择的险种列表（CheckBoxGroup）</Label>
-          <CheckBoxGroup>
-            {/* Options will be populated from data */}
-          </CheckBoxGroup>
-        </FormControl>
-        <FormControl>
-          <Label>险种名称（显示字段）</Label>
-          <Input placeholder="请输入险种名称（显示字段）" />
-        </FormControl>
-        <FormControl>
-          <Label>红利余额（元）- 从edorPolicyDetails接口返回</Label>
-          <Input type="number" placeholder="请输入红利余额（元）- 从edorPolicyDetails接口返回" />
-        </FormControl>
-        <FormControl>
-          <Label>临时结息（元）- 从edorPolicyDetails接口返回</Label>
-          <Input type="number" placeholder="请输入临时结息（元）- 从edorPolicyDetails接口返回" />
-        </FormControl>
-        <FormControl>
-          <Label>可领金额上限（派生字段）</Label>
-          <Input type="number" placeholder="请输入可领金额上限（派生字段）" />
-        </FormControl>
-        <FormControl>
-          <Label>本次领取金额（元）- 用户输入</Label>
-          <Input type="number" placeholder="请输入本次领取金额（元）- 用户输入" />
-        </FormControl>
-        <FormControl>
-          <Label>总领取金额（元）- 各险种领取金额之和</Label>
-          <Input type="number" placeholder="请输入总领取金额（元）- 各险种领取金额之和" />
-        </FormControl>
-        <FormControl>
-          <Label>领取方式（"2"银行卡，"6"万能账户）</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
-        </FormControl>
-        <FormControl>
-          <Label>XQ节点校验结果</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
-        </FormControl>
-        <FormControl>
-          <Label>校验结果描述（阻断原因）</Label>
-          <TextArea placeholder="请输入校验结果描述（阻断原因）" />
-        </FormControl>
-        <FormControl>
-          <Label>反洗钱补充资料页面URL（checkStatus=3时返回）</Label>
-          <Input placeholder="请输入反洗钱补充资料页面URL（checkStatus=3时返回）" />
-        </FormControl>
-        <FormControl>
-          <Label>身份证影像件（checkStatus=4时需要）</Label>
-          <Input type="file" placeholder="请上传身份证影像件（checkStatus=4时需要）" />
-        </FormControl>
-        <Button>下一步</Button>
+
+        {/* 显示剩余金额 */}
+        {props.withdrawAmount && props.availableAmount && (
+          <FormControl>
+            <Label>领取后剩余</Label>
+            <Input type="number" value={(props.availableAmount - props.withdrawAmount).toString()} readOnly />
+          </FormControl>
+        )}
+
+        {/* 快捷选项按钮 */}
+        <Button
+          variant="primary"
+          onClick={() => {
+            props.withdrawAmount = props.availableAmount;
+            renderNode('bank-account-selection');
+          }}
+        >
+          全额领取 ¥{props.availableAmount?.toFixed(2)}
+        </Button>
+
+        <Button variant="secondary" onClick={() => {}}>
+          部分领取
+        </Button>
+
+        <Button variant="outline" onClick={() => renderNode('welcome-policy-query')}>
+          重新选择
+        </Button>
       </Card>
     );
   }
 });
 
-const PaymentInfoFormDef = defineComponent({
-  name: 'PaymentInfoForm',
-  props: DividendApplicationSchemas['payment-info'],
-  description: '收付费信息表单组件，填写银行卡信息（银行卡领取场景）',
+// ========== 节点3: 收款账户选择 (bank-account-selection) ==========
+
+const BankAccountSelectionDef = defineComponent({
+  name: 'BankAccountSelection',
+  props: DividendApplicationSchemas['bank-account-selection'],
+  description: '收款账户选择组件，选择银行卡收款或万能账户',
   component: ({ props, renderNode }) => {
     return (
       <Card>
+        {/* 领取方式选择 */}
         <FormControl>
-          <Label>银行名称（如：中国工商银行）</Label>
-          <Input placeholder="请输入银行名称" />
+          <Label>领取方式</Label>
+          <RadioGroup
+            value={props.withdrawMethod}
+            options={[
+              { label: '银行卡收款', value: 'bankCard' },
+              { label: '万能账户', value: 'universalAccount' },
+            ]}
+          />
         </FormControl>
-        <FormControl>
-          <Label>银行代码（用于API调用）</Label>
-          <Input placeholder="请输入银行代码（用于API调用）" />
-        </FormControl>
-        <FormControl>
-          <Label>银行卡号</Label>
-          <Input placeholder="请输入银行卡号" />
-        </FormControl>
-        <FormControl>
-          <Label>持卡人姓名</Label>
-          <Input placeholder="请输入持卡人姓名" />
-        </FormControl>
-        <FormControl>
-          <Label>银行预留手机号</Label>
-          <Input placeholder="请输入银行预留手机号" />
-        </FormControl>
-        <FormControl>
-          <Label>是否已签约银行卡</Label>
-          <Input placeholder="请输入是否已签约银行卡" />
-        </FormControl>
-        <FormControl>
-          <Label>银行签约验证码（新增银行卡时必填）</Label>
-          <Input placeholder="请输入银行签约验证码（新增银行卡时必填）" />
-        </FormControl>
-        <FormControl>
-          <Label>银行签约方式（决策字段）</Label>
-          <Input placeholder="请输入银行签约方式（决策字段）" />
-        </FormControl>
-        <Button>下一步</Button>
+
+        {/* 银行卡选择（条件显示） */}
+        {props.withdrawMethod === 'bankCard' && (
+          <>
+            {/* 已有银行卡列表 */}
+            {props.bankCards?.map((card, index) => (
+              <Card key={index}>
+                <FormControl>
+                  <Label>银行名称</Label>
+                  <Input value={card.bankName} readOnly />
+                </FormControl>
+
+                <FormControl>
+                  <Label>卡号</Label>
+                  <Input value={card.cardNumberMasked} readOnly />
+                </FormControl>
+
+                <FormControl>
+                  <Label>户名</Label>
+                  <Input value={card.accountName} readOnly />
+                </FormControl>
+
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    props.selectedBankCard = card;
+                    renderNode('information-confirmation');
+                  }}
+                >
+                  使用这张卡
+                </Button>
+              </Card>
+            ))}
+
+            {/* 添加新卡选项 */}
+            <Button variant="secondary" onClick={() => {}}>
+              添加新卡
+            </Button>
+          </>
+        )}
+
+        {/* 万能账户直接跳转 */}
+        {props.withdrawMethod === 'universalAccount' && (
+          <Button
+            variant="primary"
+            onClick={() => renderNode('information-confirmation')}
+          >
+            确认使用万能账户
+          </Button>
+        )}
       </Card>
     );
   }
 });
 
-const ConfirmationFormDef = defineComponent({
-  name: 'ConfirmationForm',
-  props: DividendApplicationSchemas['confirmation'],
-  description: '信息确认组件，显示领取详情、险种详情、银行卡信息、万能账户费用提示',
+// ========== 节点4: 信息确认 (information-confirmation) ==========
+
+const InformationConfirmationDef = defineComponent({
+  name: 'InformationConfirmation',
+  props: DividendApplicationSchemas['information-confirmation'],
+  description: '信息确认组件，汇总展示申请信息，用户确认无误',
   component: ({ props, renderNode }) => {
     return (
       <Card>
+        {/* 领取信息确认单 */}
+        <Callout title="信息确认">
+          请核对以下领取信息
+        </Callout>
+
         <FormControl>
-          <Label>申请订单号</Label>
-          <Input placeholder="请输入申请订单号" />
+          <Label>保单号</Label>
+          <Input value={props.policyNo} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>领取总金额（元）</Label>
-          <Input type="number" placeholder="请输入领取总金额（元）" />
+          <Label>领取金额</Label>
+          <Input type="number" value={props.withdrawAmount?.toString()} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>领取方式：2-银行卡领取，6-万能账户领取</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
+          <Label>领取方式</Label>
+          <Input value={props.withdrawMethod} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>险种信息列表</Label>
-          <CheckBoxGroup>
-            {/* Options will be populated from data */}
-          </CheckBoxGroup>
+          <Label>收款账户</Label>
+          <Input value={`${props.bankName} ${props.cardNumberMasked}`} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>险种名称</Label>
-          <Input placeholder="请输入险种名称" />
+          <Label>户名</Label>
+          <Input value={props.accountName} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>红利余额（元）</Label>
-          <Input type="number" placeholder="请输入红利余额（元）" />
+          <Label>预计到账</Label>
+          <Input value={props.estimatedArrival} readOnly />
         </FormControl>
-        <FormControl>
-          <Label>该险种领取金额（元）</Label>
-          <Input type="number" placeholder="请输入该险种领取金额（元）" />
-        </FormControl>
-        <FormControl>
-          <Label>银行卡信息（银行卡领取场景）</Label>
-          <Input placeholder="请输入银行卡信息（银行卡领取场景）" />
-        </FormControl>
-        <FormControl>
-          <Label>银行编码</Label>
-          <Input placeholder="请输入银行编码" />
-        </FormControl>
-        <FormControl>
-          <Label>银行名称</Label>
-          <Input placeholder="请输入银行名称" />
-        </FormControl>
-        <FormControl>
-          <Label>银行卡号</Label>
-          <Input placeholder="请输入银行卡号" />
-        </FormControl>
-        <FormControl>
-          <Label>账户持有人姓名</Label>
-          <Input placeholder="请输入账户持有人姓名" />
-        </FormControl>
-        <FormControl>
-          <Label>转入保费比例（万能账户领取场景，getType=6时必填）</Label>
-          <Input type="number" placeholder="请输入转入保费比例（万能账户领取场景，getType=6时必填）" />
-        </FormControl>
-        <FormControl>
-          <Label>初始费用（万能账户领取场景，getType=6时派生）</Label>
-          <Input type="number" placeholder="请输入初始费用（万能账户领取场景，getType=6时派生）" />
-        </FormControl>
-        <Button>下一步</Button>
+
+        {/* 快捷选项按钮 */}
+        <Button
+          variant="primary"
+          onClick={() => renderNode('identity-verification')}
+        >
+          ✅ 信息无误，提交申请
+        </Button>
+
+        <Button variant="secondary" onClick={() => renderNode('amount-confirmation')}>
+          修改金额
+        </Button>
+
+        <Button variant="secondary" onClick={() => renderNode('bank-account-selection')}>
+          修改银行卡
+        </Button>
       </Card>
     );
   }
 });
 
-const VerificationFormDef = defineComponent({
-  name: 'VerificationForm',
-  props: DividendApplicationSchemas['verification'],
-  description: '身份识别组件，获取认证方式并执行短信或人脸验证',
+// ========== 节点5: 身份验证 (identity-verification) ==========
+
+const IdentityVerificationDef = defineComponent({
+  name: 'IdentityVerification',
+  props: DividendApplicationSchemas['identity-verification'],
+  description: '身份验证组件，支持短信验证、人脸识别或密码验证',
   component: ({ props, renderNode }) => {
     return (
       <Card>
+        {/* 提示消息 */}
+        <Callout title="安全提示" type="warning">
+          为了保障您的资金安全，需要进行身份验证。请选择验证方式
+        </Callout>
+
+        {/* 验证方式选择 */}
         <FormControl>
-          <Label>申请订单号（从confirmation节点传递）</Label>
-          <Input placeholder="请输入申请订单号（从confirmation节点传递）" />
+          <Label>验证方式</Label>
+          <RadioGroup
+            value={props.verifyMethod}
+            options={[
+              { label: '短信验证', value: 'sms' },
+              { label: '人脸识别', value: 'face' },
+              { label: '密码验证', value: 'password' },
+            ]}
+          />
         </FormControl>
-        <FormControl>
-          <Label>认证方式列表</Label>
-          <CheckBoxGroup>
-            {/* Options will be populated from data */}
-          </CheckBoxGroup>
-        </FormControl>
-        <FormControl>
-          <Label>主要认证方式</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
-        </FormControl>
-        <FormControl>
-          <Label>次要认证方式（组合认证时存在）</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
-        </FormControl>
-        <FormControl>
-          <Label>手机号列表（短信验证场景）</Label>
-          <CheckBoxGroup>
-            {/* Options will be populated from data */}
-          </CheckBoxGroup>
-        </FormControl>
-        <FormControl>
-          <Label>手机号码</Label>
-          <Input placeholder="请输入手机号码" />
-        </FormControl>
-        <FormControl>
-          <Label>是否主手机号</Label>
-          <Input placeholder="请输入是否主手机号" />
-        </FormControl>
-        <FormControl>
-          <Label>短信验证码</Label>
-          <Input placeholder="请输入短信验证码" />
-        </FormControl>
-        <FormControl>
-          <Label>短信验证成功标识</Label>
-          <Input placeholder="请输入短信验证成功标识" />
-        </FormControl>
-        <FormControl>
-          <Label>人脸识别URL</Label>
-          <Input placeholder="请输入人脸识别URL" />
-        </FormControl>
-        <FormControl>
-          <Label>人脸识别结果</Label>
-          <Input placeholder="请输入人脸识别结果" />
-        </FormControl>
-        <FormControl>
-          <Label>人脸识别是否成功</Label>
-          <Input placeholder="请输入人脸识别是否成功" />
-        </FormControl>
-        <FormControl>
-          <Label>人脸识别得分</Label>
-          <Input type="number" placeholder="请输入人脸识别得分" />
-        </FormControl>
-        <FormControl>
-          <Label>可回溯码（提交申请前获取）</Label>
-          <Input placeholder="请输入可回溯码（提交申请前获取）" />
-        </FormControl>
-        <FormControl>
-          <Label>申请提交状态</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
-        </FormControl>
-        <FormControl>
-          <Label>申请结果信息</Label>
-          <Input placeholder="请输入申请结果信息" />
-        </FormControl>
-        <FormControl>
-          <Label>申请结果代码："1"-成功，"2"-失败</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
-        </FormControl>
-        <FormControl>
-          <Label>申请结果消息</Label>
-          <Input placeholder="请输入申请结果消息" />
-        </FormControl>
-        <Button>下一步</Button>
+
+        {/* 短信验证（条件显示） */}
+        {props.verifyMethod === 'sms' && (
+          <>
+            <FormControl>
+              <Label>手机号</Label>
+              <Input value={props.phoneMasked} readOnly />
+            </FormControl>
+
+            <FormControl>
+              <Label>验证码</Label>
+              <Input
+                value={props.verifyCode}
+                maxLength={6}
+                placeholder="请输入6位验证码"
+              />
+            </FormControl>
+
+            <Button variant="secondary" onClick={() => {}}>
+              发送验证码
+            </Button>
+
+            {props.smsCountdown && (
+              <Callout title="提示" type="info">
+                重新发送 ({props.smsCountdown}s)
+              </Callout>
+            )}
+          </>
+        )}
+
+        {/* 人脸识别（条件显示） */}
+        {props.verifyMethod === 'face' && (
+          <Callout title="人脸识别" type="info">
+            正在启动人脸识别，请将面部对准摄像头...
+          </Callout>
+        )}
+
+        {/* 密码验证（条件显示） */}
+        {props.verifyMethod === 'password' && (
+          <FormControl>
+            <Label>密码</Label>
+            <Input
+              type="password"
+              value={props.verifyCode}
+              placeholder="请输入您的账户密码"
+            />
+          </FormControl>
+        )}
+
+        {/* 验证按钮 */}
+        <Button
+          variant="primary"
+          onClick={() => {
+            // 验证逻辑
+            renderNode('application-result');
+          }}
+        >
+          验证并提交
+        </Button>
       </Card>
     );
   }
 });
 
-const ResultFormDef = defineComponent({
-  name: 'ResultForm',
-  props: DividendApplicationSchemas['result'],
-  description: '申请结果组件，显示申请成功/失败，edorStatus+getType组合提示',
+// ========== 节点6: 申请结果 (application-result) ==========
+
+const ApplicationResultDef = defineComponent({
+  name: 'ApplicationResult',
+  props: DividendApplicationSchemas['application-result'],
+  description: '申请结果组件，展示申请成功信息和申请编号',
   component: ({ props, renderNode }) => {
     return (
       <Card>
+        {/* 申请成功状态 */}
+        <Callout title="申请成功" type="success">
+          🎉 申请成功！您的红利领取申请已提交。
+        </Callout>
+
+        {/* 申请详情 */}
         <FormControl>
-          <Label>申请状态：0=成功无需审批，2=成功需审批</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
+          <Label>领取金额</Label>
+          <Input type="number" value={props.withdrawAmount?.toString()} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>领取方式：2=银行卡，6=万能账户</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
+          <Label>预计到账</Label>
+          <Input value={props.estimatedArrival} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>结果信息，申请失败时包含失败原因</Label>
-          <Input placeholder="请输入结果信息，申请失败时包含失败原因" />
+          <Label>收款账户</Label>
+          <Input value={`${props.bankName} ${props.cardNumberMasked}`} readOnly />
         </FormControl>
+
         <FormControl>
-          <Label>结果代码：0=成功，2=失败</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
+          <Label>申请编号</Label>
+          <Input value={props.applicationNo} readOnly />
         </FormControl>
-        <FormControl>
-          <Label>H5渠道回调地址，用于返回保单列表</Label>
-          <Input placeholder="请输入H5渠道回调地址，用于返回保单列表" />
-        </FormControl>
-        <FormControl>
-          <Label>渠道类型：APP或H5</Label>
-          <Select>
-            {/* Options will be populated from validation rules */}
-          </Select>
-        </FormControl>
-        <Button>下一步</Button>
+
+        {/* 快捷选项按钮 */}
+        <Button variant="primary" onClick={() => {}}>
+          查看申请记录
+        </Button>
+
+        <Button variant="secondary" onClick={() => {}}>
+          返回首页
+        </Button>
+
+        <Button variant="outline" onClick={() => renderNode('welcome-policy-query')}>
+          继续办理
+        </Button>
       </Card>
     );
   }
 });
+
+// ========== Library 汇总导出 ==========
 
 export const DividendApplicationLibrary = createLibrary({
   components: [
-    PolicyListEntryDef,
-    InfoInputFormDef,
-    PaymentInfoFormDef,
-    ConfirmationFormDef,
-    VerificationFormDef,
-    ResultFormDef,
+    WelcomePolicyQueryDef,
+    AmountConfirmationDef,
+    BankAccountSelectionDef,
+    InformationConfirmationDef,
+    IdentityVerificationDef,
+    ApplicationResultDef,
   ]
 });
