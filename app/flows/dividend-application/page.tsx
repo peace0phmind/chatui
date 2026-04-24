@@ -94,8 +94,11 @@ export default function DividendApplicationPage() {
         sendMessage({ text: navigationMessage });
       } else if (type === 'continue_conversation') {
         const message = event.detail.message || '下一步';
+        const formData = event.detail.formData || {};
         console.log('Sending message to LLM:', message);
-        sendMessage({ text: message });
+        console.log('Form data:', formData);
+        const fullMessage = `${message}\n\n表单数据：${JSON.stringify(formData, null, 2)}`;
+        sendMessage({ text: fullMessage });
       }
     };
 

@@ -1,15 +1,15 @@
-import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
+import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'fs';
 import { join, basename, extname } from 'path';
-import { parseFlowMarkdown } from '../lib/markdown-parser';
+import { parseFlowMarkdown, parseFlowSkill } from '../lib/markdown-parser';
 import { generateFlowSchemas, exportSchemasAsCode } from '../lib/zod-generator';
 import { generateFlowLibrary, generateSystemPrompt, exportLibraryAsCode, exportSystemPromptAsCode } from '../lib/openui-generator';
 import type { FlowConfig } from '../lib/markdown-parser';
 
 /**
- * 扫描flows目录下的所有Markdown文件
- * @returns Markdown文件路径列表
+ * 扫描flows目录下的所有Skill目录（修改：扫描目录而非单文件）
+ * @returns Skill目录路径列表
  */
-function scanMarkdownFiles(): string[] {
+function scanMarkdownFiles(): string[] {  // 保持函数名不变，避免破坏其他代码
   const flowsDir = 'flows';
 
   if (!existsSync(flowsDir)) {
@@ -17,14 +17,20 @@ function scanMarkdownFiles(): string[] {
     return [];
   }
 
-  const files = readdirSync(flowsDir)
-    .filter(file => extname(file) === '.md')
-    .map(file => join(flowsDir, file));
+  // 修改：扫描目录而非.md文件
+  const directories = readdirSync(flowsDir)
+    .filter(file => {
+      const fullPath = join(flowsDir, file);
+      const stat = statSync(fullPath);
+      // 只扫描包含SKILL.md的目录
+      return stat.isDirectory() && existsSync(join(fullPath, 'SKILL.md'));
+    })
+    .map(file => join(flowsDir, file));  // 返回目录路径
 
-  console.log(`📁 Found ${files.length} Markdown files:`);
-  files.forEach(file => console.log(`   - ${file}`));
+  console.log(`📁 Found ${directories.length} Skill directories:`);
+  directories.forEach(dir => console.log(`   - ${dir}`));
 
-  return files;
+  return directories;
 }
 
 /**
@@ -90,15 +96,17 @@ export type ${toPascalCase(flowId)}ConfigType = typeof ${toPascalCase(flowId)}Co
 }
 
 /**
- * 处理单个Markdown文件，生成配置
- * @param markdownPath Markdown文件路径
+ * 处理单个Skill目录，生成配置（修改：处理目录而非单文件）
+ * @param skillDirPath Skill目录路径
  * @returns 生成的配置文件路径列表
  */
-function processMarkdownFile(markdownPath: string): string[] {
-  const flowId = basename(markdownPath, '.md');
+function processMarkdownFile(skillDirPath: string): string[] {  // 保持函数名不变
+  // 从目录路径提取flowId（如 flows/pension-application → pension-application）
+  const flowId = basename(skillDirPath);
+
   const outputDir = 'generated/flow-configs';
 
-  console.log(`\n🔨 Processing: ${markdownPath}`);
+  console.log(`\n🔨 Processing: ${skillDirPath}`);
   console.log(`   Flow ID: ${flowId}`);
 
   // 确保输出目录存在
@@ -107,11 +115,13 @@ function processMarkdownFile(markdownPath: string): string[] {
   }
 
   try {
-    // Step 1: 解析Markdown
-    console.log('   [1/4] Parsing Markdown...');
-    const markdownContent = readFileSync(markdownPath, 'utf-8');
-    const flowConfig = parseFlowMarkdown(markdownContent);
+    // Step 1: 解析Skill目录（修改：使用parseFlowSkill）
+    console.log('   [1/4] Parsing Skill directory...');
+    const flowConfig = parseFlowSkill(skillDirPath);  // ← 使用新函数
     console.log(`   ✅ Parsed ${flowConfig.nodes.length} nodes`);
+
+    // 后续步骤保持不变（生成schemas、library、prompt、config）
+    // ...
 
     // Step 2: 生成Zod Schemas
     console.log('   [2/4] Generating Zod schemas...');
@@ -146,16 +156,16 @@ function processMarkdownFile(markdownPath: string): string[] {
 
     return [schemaPath, libraryPath, promptPath, flowConfigPath];
   } catch (error) {
-    console.error(`   ❌ Error processing ${markdownPath}:`, error);
+    console.error(`   ❌ Error processing ${skillDirPath}:`, error);
     return [];
   }
 }
 
 /**
- * 生成汇总索引文件（导出所有流程配置）
- * @param markdownFiles Markdown文件路径列表
+ * 生成汇总索引文件（导出所有流程配置）（修改：参数改为目录路径）
+ * @param skillDirectories Skill目录路径列表
  */
-function generateIndexFile(markdownFiles: string[]): void {
+function generateIndexFile(skillDirectories: string[]): void {
   const indexPath = 'generated/flow-configs/index.ts';
 
   let code = `/**
@@ -167,16 +177,16 @@ function generateIndexFile(markdownFiles: string[]): void {
 
 `;
 
-  // 导入所有流程配置
-  for (const markdownFile of markdownFiles) {
-    const flowId = basename(markdownFile, '.md');
+  // 导入所有流程配置（从目录路径提取flowId）
+  for (const skillDir of skillDirectories) {
+    const flowId = basename(skillDir);  // 修改：从目录路径提取
     const configName = toPascalCase(flowId) + 'Config';
     code += `import { ${configName} } from './${flowId}';\n`;
   }
 
   code += `\n// 导出所有流程配置\n`;
-  for (const markdownFile of markdownFiles) {
-    const flowId = basename(markdownFile, '.md');
+  for (const skillDir of skillDirectories) {
+    const flowId = basename(skillDir);
     const configName = toPascalCase(flowId) + 'Config';
     code += `export { ${configName} };\n`;
   }
@@ -184,8 +194,8 @@ function generateIndexFile(markdownFiles: string[]): void {
   code += `\n// 流程配置列表\n`;
   code += `export const allFlows = [\n`;
 
-  for (const markdownFile of markdownFiles) {
-    const flowId = basename(markdownFile, '.md');
+  for (const skillDir of skillDirectories) {
+    const flowId = basename(skillDir);
     const configName = toPascalCase(flowId) + 'Config';
     code += `  ${configName},\n`;
   }
@@ -202,24 +212,24 @@ function generateIndexFile(markdownFiles: string[]): void {
 function buildAllFlows(): void {
   console.log('🚀 Starting flow configs build...\n');
 
-  // 扫描Markdown文件
-  const markdownFiles = scanMarkdownFiles();
+  // 扫描Skill目录（修改：返回目录路径而非文件路径）
+  const skillDirectories = scanMarkdownFiles();  // 保持函数名不变
 
-  if (markdownFiles.length === 0) {
-    console.log('⚠️  No Markdown files found in flows/ directory');
+  if (skillDirectories.length === 0) {
+    console.log('⚠️  No Skill directories found in flows/');
     return;
   }
 
-  // 处理每个文件
+  // 处理每个目录
   const generatedFiles: string[] = [];
-  for (const markdownFile of markdownFiles) {
-    const files = processMarkdownFile(markdownFile);
+  for (const skillDir of skillDirectories) {
+    const files = processMarkdownFile(skillDir);  // 保持函数名不变
     generatedFiles.push(...files);
   }
 
   // 生成汇总索引文件
   console.log('\n📦 Generating index file...');
-  generateIndexFile(markdownFiles);
+  generateIndexFile(skillDirectories);  // 修改：传递目录列表
 
   // 输出构建摘要
   console.log('\n✅ Build completed successfully!');

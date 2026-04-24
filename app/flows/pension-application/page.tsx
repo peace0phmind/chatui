@@ -1,83 +1,14 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { Renderer, createLibrary, defineComponent, useStateField } from '@openuidev/react-lang';
-import { openuiLibrary } from '@openuidev/react-ui/genui-lib';
-import { ThemeProvider, FormControl, Label, Button, Buttons } from '@openuidev/react-ui';
+import { Renderer } from '@openuidev/react-lang';
+import { ThemeProvider } from '@openuidev/react-ui';
 import { useState, useRef, useEffect } from 'react';
 import { DefaultChatTransport } from 'ai';
-import { z } from 'zod';
 
-// Create a FileUpload component
-const FileUploadComponent = defineComponent({
-  name: 'FileUpload',
-  description: 'File upload field for documents and images',
-  props: z.object({
-    name: z.string(),
-    placeholder: z.string().optional(),
-    accept: z.string().optional(), // e.g., ".pdf,.jpg,.png"
-    multiple: z.boolean().optional(),
-    value: z.string().optional(), // File name or path
-    required: z.boolean().optional(),
-  }),
-  component: ({ props }) => {
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const [fileName, setFileName] = useState(props.value || '');
-    const field = useStateField(props.name, props.value);
-
-    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const files = e.target.files;
-      if (files && files.length > 0) {
-        const names = Array.from(files).map(f => f.name).join(', ');
-        setFileName(names);
-        field.setValue(names);
-      }
-    };
-
-    const handleClick = () => {
-      fileInputRef.current?.click();
-    };
-
-    return (
-      <div className="flex flex-col gap-2">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={props.accept || '.pdf,.jpg,.jpeg,.png'}
-          multiple={props.multiple || false}
-          onChange={handleFileSelect}
-          className="hidden"
-          name={props.name}
-        />
-        <button
-          onClick={handleClick}
-          className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-500 transition-colors text-center"
-        >
-          <div className="text-gray-600">
-            {fileName ? (
-              <span className="text-blue-600 font-medium">✓ {fileName}</span>
-            ) : (
-              <span>{props.placeholder || '点击上传文件'}</span>
-            )}
-          </div>
-          <div className="text-sm text-gray-500 mt-1">
-            支持格式：PDF、JPG、PNG
-          </div>
-        </button>
-      </div>
-    );
-  },
-});
-
-// Create a custom library with Card as root and FileUpload component
-const chatLibrary = createLibrary({
-  root: 'Card',
-  components: [
-    ...Object.values(openuiLibrary.components),
-    FileUploadComponent,
-  ],
-  componentGroups: openuiLibrary.componentGroups,
-});
+// Import generated configurations
+import { PensionApplicationLibrary } from '@/generated/flow-configs/pension-application-library';
+import { PensionApplicationSystemPrompt } from '@/generated/flow-configs/pension-application-prompt';
 
 export default function PensionApplicationPage() {
   const [input, setInput] = useState('');
@@ -87,6 +18,9 @@ export default function PensionApplicationPage() {
   const { messages, sendMessage, status, error, regenerate } = useChat({
     transport: new DefaultChatTransport({
       api: '/api/chat',
+      body: {
+        flowId: 'pension-application'
+      },
     }),
   });
 
@@ -94,6 +28,26 @@ export default function PensionApplicationPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Listen for Button click events from OpenUI components
+  useEffect(() => {
+    const handleOpenUIAction = (event: CustomEvent) => {
+      console.log('=== OpenUI Action Event ===');
+      console.log('Event detail:', event.detail);
+      console.log('===========================');
+
+      if (event.detail?.type === 'continue_conversation') {
+        const message = event.detail.message || '下一步';
+        console.log('Sending message to LLM:', message);
+        sendMessage({ text: message });
+      }
+    };
+
+    window.addEventListener('openui-action', handleOpenUIAction as EventListener);
+    return () => {
+      window.removeEventListener('openui-action', handleOpenUIAction as EventListener);
+    };
+  }, [sendMessage]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,12 +59,20 @@ export default function PensionApplicationPage() {
 
   // Handle OpenUI actions (button clicks, follow-ups, etc.)
   const handleAction = (event: any) => {
-    console.log('Action event:', event);
+    console.log('=== Action event received ===');
+    console.log('Full event object:', event);
+    console.log('event.type:', event.type);
+    console.log('event.humanFriendlyMessage:', event.humanFriendlyMessage);
+    console.log('event.formState:', event.formState);
+    console.log('============================');
 
     if (event.type === 'continue_conversation') {
       // User clicked a button or follow-up
-      const userMessage = event.humanFriendlyMessage || '继续';
+      const userMessage = event.humanFriendlyMessage || '下一步';
       const formState = event.formState || {};
+
+      console.log('Sending message to LLM:', userMessage);
+      console.log('Form state:', formState);
 
       // Build a message with form data
       let messageText = userMessage;
@@ -120,6 +82,8 @@ export default function PensionApplicationPage() {
 
       // Send to LLM
       sendMessage({ text: messageText });
+    } else {
+      console.warn('Unknown action type:', event.type);
     }
   };
 
@@ -153,12 +117,18 @@ export default function PensionApplicationPage() {
                   {message.role === 'user' ? (
                     <p className="whitespace-pre-wrap">{textContent}</p>
                   ) : (
-                    <Renderer
-                      response={textContent}
-                      library={chatLibrary}
-                      isStreaming={isLoading && message === messages[messages.length - 1]}
-                      onAction={handleAction}
-                    />
+                    <>
+                      {/* Debug log: show LLM response */}
+                      {console.log('=== LLM Response ===')}
+                      {console.log(textContent)}
+                      {console.log('===================')}
+                      <Renderer
+                        response={textContent}
+                        library={PensionApplicationLibrary}
+                        isStreaming={isLoading && message === messages[messages.length - 1]}
+                        onAction={handleAction}
+                      />
+                    </>
                   )}
                 </div>
               </div>

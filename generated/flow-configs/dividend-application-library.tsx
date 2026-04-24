@@ -30,12 +30,12 @@ const WelcomePolicyQueryDef = defineComponent({
         {/* 保单信息卡片 */}
         <FormControl>
           <Label>保单号</Label>
-          <Input value={props.policyNo} readOnly />
+          <Input value={props.policyNo ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
           <Label>产品名称</Label>
-          <Input value={props.productName} readOnly />
+          <Input value={props.productName ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
@@ -45,11 +45,16 @@ const WelcomePolicyQueryDef = defineComponent({
 
         <FormControl>
           <Label>保单状态</Label>
-          <Input value={props.policyStatus} readOnly />
+          <Input value={props.policyStatus ?? ''} readOnly />
         </FormControl>
 
         {/* 快捷选项按钮 */}
-        <Button variant="primary" onClick={() => renderNode('amount-confirmation')}>
+        <Button variant="primary" onClick={() => {
+          const formData = { policyNo: props.policyNo, productName: props.productName, availableAmount: props.availableAmount, policyStatus: props.policyStatus };
+          window.dispatchEvent(new CustomEvent('openui-action', {
+            detail: { type: 'continue_conversation', message: '当前节点welcome-policy-query已完成，用户点击红利领取。请生成下一个节点amount-confirmation组件', formData }
+          }));
+        }}>
           红利领取
         </Button>
 
@@ -84,7 +89,7 @@ const AmountConfirmationDef = defineComponent({
           <Label>领取金额（元）</Label>
           <Input
             type="number"
-            value={props.withdrawAmount?.toString()}
+            value={props.withdrawAmount?.toString() ?? ''}
             placeholder="请输入领取金额"
           />
         </FormControl>
@@ -101,8 +106,10 @@ const AmountConfirmationDef = defineComponent({
         <Button
           variant="primary"
           onClick={() => {
-            props.withdrawAmount = props.availableAmount;
-            renderNode('bank-account-selection');
+            const formData = { withdrawAmount: props.availableAmount, availableAmount: props.availableAmount, remainingAmount: 0 };
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'continue_conversation', message: `当前节点amount-confirmation已完成，用户选择全额领取 ${props.availableAmount}。请生成下一个节点bank-account-selection组件`, formData }
+            }));
           }}
         >
           全额领取 ¥{props.availableAmount?.toFixed(2)}
@@ -112,7 +119,11 @@ const AmountConfirmationDef = defineComponent({
           部分领取
         </Button>
 
-        <Button variant="outline" onClick={() => renderNode('welcome-policy-query')}>
+        <Button variant="outline" onClick={() => {
+          window.dispatchEvent(new CustomEvent('openui-action', {
+            detail: { type: 'continue_conversation', message: '当前节点amount-confirmation已取消，用户选择重新开始。请生成welcome-policy-query组件' }
+          }));
+        }}>
           重新选择
         </Button>
       </Card>
@@ -149,24 +160,26 @@ const BankAccountSelectionDef = defineComponent({
               <Card key={index}>
                 <FormControl>
                   <Label>银行名称</Label>
-                  <Input value={card.bankName} readOnly />
+                  <Input value={card.bankName ?? ''} readOnly />
                 </FormControl>
 
                 <FormControl>
                   <Label>卡号</Label>
-                  <Input value={card.cardNumberMasked} readOnly />
+                  <Input value={card.cardNumberMasked ?? ''} readOnly />
                 </FormControl>
 
                 <FormControl>
                   <Label>户名</Label>
-                  <Input value={card.accountName} readOnly />
+                  <Input value={card.accountName ?? ''} readOnly />
                 </FormControl>
 
                 <Button
                   variant="primary"
                   onClick={() => {
-                    props.selectedBankCard = card;
-                    renderNode('information-confirmation');
+                    const formData = { selectedBankCard: card, withdrawMethod: 'bankCard' };
+                    window.dispatchEvent(new CustomEvent('openui-action', {
+                      detail: { type: 'continue_conversation', message: `当前节点bank-account-selection已完成，用户选择使用银行卡 ${card.bankName} ${card.cardNumberMasked}。请生成下一个节点information-confirmation组件`, formData }
+                    }));
                   }}
                 >
                   使用这张卡
@@ -185,7 +198,11 @@ const BankAccountSelectionDef = defineComponent({
         {props.withdrawMethod === 'universalAccount' && (
           <Button
             variant="primary"
-            onClick={() => renderNode('information-confirmation')}
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('openui-action', {
+                detail: { type: 'continue_conversation', message: '当前节点bank-account-selection已完成，用户选择使用万能账户。请生成下一个节点information-confirmation组件', formData: { withdrawMethod: 'universalAccount' } }
+              }));
+            }}
           >
             确认使用万能账户
           </Button>
@@ -211,47 +228,59 @@ const InformationConfirmationDef = defineComponent({
 
         <FormControl>
           <Label>保单号</Label>
-          <Input value={props.policyNo} readOnly />
+          <Input value={props.policyNo ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
           <Label>领取金额</Label>
-          <Input type="number" value={props.withdrawAmount?.toString()} readOnly />
+          <Input type="number" value={props.withdrawAmount?.toString() ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
           <Label>领取方式</Label>
-          <Input value={props.withdrawMethod} readOnly />
+          <Input value={props.withdrawMethod ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
           <Label>收款账户</Label>
-          <Input value={`${props.bankName} ${props.cardNumberMasked}`} readOnly />
+          <Input value={`${props.bankName ?? ''} ${props.cardNumberMasked ?? ''}`} readOnly />
         </FormControl>
 
         <FormControl>
           <Label>户名</Label>
-          <Input value={props.accountName} readOnly />
+          <Input value={props.accountName ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
           <Label>预计到账</Label>
-          <Input value={props.estimatedArrival} readOnly />
+          <Input value={props.estimatedArrival ?? ''} readOnly />
         </FormControl>
 
         {/* 快捷选项按钮 */}
         <Button
           variant="primary"
-          onClick={() => renderNode('identity-verification')}
+          onClick={() => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'continue_conversation', message: '当前节点information-confirmation已完成，用户确认信息无误。请生成下一个节点identity-verification组件' }
+            }));
+          }}
         >
           ✅ 信息无误，提交申请
         </Button>
 
-        <Button variant="secondary" onClick={() => renderNode('amount-confirmation')}>
+        <Button variant="secondary" onClick={() => {
+          window.dispatchEvent(new CustomEvent('openui-action', {
+            detail: { type: 'continue_conversation', message: '用户需要修改金额，请生成amount-confirmation组件' }
+          }));
+        }}>
           修改金额
         </Button>
 
-        <Button variant="secondary" onClick={() => renderNode('bank-account-selection')}>
+        <Button variant="secondary" onClick={() => {
+          window.dispatchEvent(new CustomEvent('openui-action', {
+            detail: { type: 'continue_conversation', message: '用户需要修改银行卡，请生成bank-account-selection组件' }
+          }));
+        }}>
           修改银行卡
         </Button>
       </Card>
@@ -291,13 +320,13 @@ const IdentityVerificationDef = defineComponent({
           <>
             <FormControl>
               <Label>手机号</Label>
-              <Input value={props.phoneMasked} readOnly />
+              <Input value={props.phoneMasked ?? ''} readOnly />
             </FormControl>
 
             <FormControl>
               <Label>验证码</Label>
               <Input
-                value={props.verifyCode}
+                value={props.verifyCode ?? ''}
                 maxLength={6}
                 placeholder="请输入6位验证码"
               />
@@ -328,7 +357,7 @@ const IdentityVerificationDef = defineComponent({
             <Label>密码</Label>
             <Input
               type="password"
-              value={props.verifyCode}
+              value={props.verifyCode ?? ''}
               placeholder="请输入您的账户密码"
             />
           </FormControl>
@@ -338,8 +367,9 @@ const IdentityVerificationDef = defineComponent({
         <Button
           variant="primary"
           onClick={() => {
-            // 验证逻辑
-            renderNode('application-result');
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'continue_conversation', message: '当前节点identity-verification已完成，用户验证通过。请生成下一个节点application-result组件', formData: { verifyMethod: props.verifyMethod } }
+            }));
           }}
         >
           验证并提交
@@ -366,22 +396,22 @@ const ApplicationResultDef = defineComponent({
         {/* 申请详情 */}
         <FormControl>
           <Label>领取金额</Label>
-          <Input type="number" value={props.withdrawAmount?.toString()} readOnly />
+          <Input type="number" value={props.withdrawAmount?.toString() ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
           <Label>预计到账</Label>
-          <Input value={props.estimatedArrival} readOnly />
+          <Input value={props.estimatedArrival ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
           <Label>收款账户</Label>
-          <Input value={`${props.bankName} ${props.cardNumberMasked}`} readOnly />
+          <Input value={`${props.bankName ?? ''} ${props.cardNumberMasked ?? ''}`} readOnly />
         </FormControl>
 
         <FormControl>
           <Label>申请编号</Label>
-          <Input value={props.applicationNo} readOnly />
+          <Input value={props.applicationNo ?? ''} readOnly />
         </FormControl>
 
         {/* 快捷选项按钮 */}
@@ -393,7 +423,11 @@ const ApplicationResultDef = defineComponent({
           返回首页
         </Button>
 
-        <Button variant="outline" onClick={() => renderNode('welcome-policy-query')}>
+        <Button variant="outline" onClick={() => {
+          window.dispatchEvent(new CustomEvent('openui-action', {
+            detail: { type: 'continue_conversation', message: '用户选择继续办理，请重新生成welcome-policy-query组件' }
+          }));
+        }}>
           继续办理
         </Button>
       </Card>
@@ -401,10 +435,25 @@ const ApplicationResultDef = defineComponent({
   }
 });
 
+// ========== Root: Card容器组件 ==========
+
+const CardContainerDef = defineComponent({
+  name: 'Card',
+  description: 'Root card container for chat responses. Wraps children in a styled card.',
+  props: z.object({
+    children: z.array(z.any()),
+  }),
+  component: ({ props, renderNode }) => (
+    <>{renderNode(props.children)}</>
+  ),
+});
+
 // ========== Library 汇总导出 ==========
 
 export const DividendApplicationLibrary = createLibrary({
+  root: 'Card',
   components: [
+    CardContainerDef,
     WelcomePolicyQueryDef,
     AmountConfirmationDef,
     BankAccountSelectionDef,

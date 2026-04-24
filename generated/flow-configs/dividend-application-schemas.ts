@@ -26,7 +26,7 @@ export const WelcomePolicyQuerySchema = z.object({
   policyStatus: z.string().optional(),
 
   // 元数据
-  completedAt: z.date().optional(),
+  completedAt: z.string().datetime().optional(),
 });
 
 export type WelcomePolicyQueryData = z.infer<typeof WelcomePolicyQuerySchema>;
@@ -49,7 +49,7 @@ export const AmountConfirmationSchema = z.object({
   remainingAmount: z.number().optional(), // 计算字段: availableAmount - withdrawAmount
 
   // 元数据
-  completedAt: z.date().optional(),
+  completedAt: z.string().datetime().optional(),
 });
 
 export type AmountConfirmationData = z.infer<typeof AmountConfirmationSchema>;
@@ -96,7 +96,7 @@ export const BankAccountSelectionSchema = z.object({
   bankCards: z.array(BankCardInfoSchema).optional(), // 已有银行卡列表
 
   // 元数据
-  completedAt: z.date().optional(),
+  completedAt: z.string().datetime().optional(),
 }).refine(data => {
   // 验证条件必填逻辑
   if (data.withdrawMethod === 'bankCard') {
@@ -126,7 +126,7 @@ export const InformationConfirmationSchema = z.object({
   estimatedArrival: z.string().default('1-5 个工作日'),
 
   // 元数据
-  confirmedAt: z.date().optional(),
+  confirmedAt: z.string().datetime().optional(),
 });
 
 export type InformationConfirmationData = z.infer<typeof InformationConfirmationSchema>;
@@ -137,7 +137,7 @@ export type InformationConfirmationData = z.infer<typeof InformationConfirmation
 export const FaceVerifyResultSchema = z.object({
   success: z.boolean().optional(),
   score: z.number().min(0).max(100).optional(),
-  timestamp: z.date().optional(),
+  timestamp: z.string().datetime().optional(),
 });
 
 export type FaceVerifyResult = z.infer<typeof FaceVerifyResultSchema>;
@@ -159,7 +159,7 @@ export const IdentityVerificationSchema = z.object({
   smsCountdown: z.number().min(0).max(60).optional(), // 倒计时
 
   // 元数据
-  verifiedAt: z.date().optional(),
+  verifiedAt: z.string().datetime().optional(),
   verificationAttempts: z.number().min(0).max(3).default(0), // 验证尝试次数
 }).refine(data => {
   // 验证条件必填逻辑
@@ -190,7 +190,7 @@ export const ApplicationResultSchema = z.object({
   applicationNo: z.string().optional(), // 申请编号
 
   // 元数据
-  submittedAt: z.date().optional(),
+  submittedAt: z.string().datetime().optional(),
   status: z.enum(['completed', 'failed', 'pending']).default('completed'),
 });
 
