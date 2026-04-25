@@ -29,22 +29,22 @@ const WelcomePolicyQueryDef = defineComponent({
 
         {/* 保单信息卡片 */}
         <FormControl>
-          <Label>保单号</Label>
+          <Label className="text-sm font-medium">保单号</Label>
           <Input value={props.policyNo ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>产品名称</Label>
+          <Label className="text-sm font-medium">产品名称</Label>
           <Input value={props.productName ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>可领取金额</Label>
+          <Label className="text-sm font-medium">可领取金额</Label>
           <Input type="number" value={props.availableAmount?.toString() ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>保单状态</Label>
+          <Label className="text-sm font-medium">保单状态</Label>
           <Input value={props.policyStatus ?? ''} readOnly />
         </FormControl>
 
@@ -86,7 +86,7 @@ const AmountConfirmationDef = defineComponent({
 
         {/* 金额输入字段 */}
         <FormControl>
-          <Label>领取金额（元）</Label>
+          <Label className="text-sm font-medium">领取金额（元）</Label>
           <Input
             type="number"
             value={props.withdrawAmount?.toString() ?? ''}
@@ -106,7 +106,7 @@ const AmountConfirmationDef = defineComponent({
         {/* 显示剩余金额 */}
         {props.withdrawAmount && props.availableAmount && (
           <FormControl>
-            <Label>领取后剩余</Label>
+            <Label className="text-sm font-medium">领取后剩余</Label>
             <Input type="number" value={(props.availableAmount - props.withdrawAmount).toString()} readOnly />
           </FormControl>
         )}
@@ -151,9 +151,9 @@ const BankAccountSelectionDef = defineComponent({
       <Card>
         {/* 领取方式选择 */}
         <FormControl>
-          <Label>领取方式</Label>
+          <Label className="text-sm font-medium">领取方式</Label>
           <RadioGroup
-            value={props.withdrawMethod}
+            value={props.withdrawMethod ?? 'bankCard'}
             options={[
               { label: '银行卡收款', value: 'bankCard' },
               { label: '万能账户', value: 'universalAccount' },
@@ -166,19 +166,19 @@ const BankAccountSelectionDef = defineComponent({
           <>
             {/* 已有银行卡列表 */}
             {props.bankCards?.map((card, index) => (
-              <Card key={index}>
+              <div key={index} className="p-4 border rounded-lg mb-3">
                 <FormControl>
-                  <Label>银行名称</Label>
+                  <Label className="text-sm font-medium">银行名称</Label>
                   <Input value={card.bankName ?? ''} readOnly />
                 </FormControl>
 
                 <FormControl>
-                  <Label>卡号</Label>
+                  <Label className="text-sm font-medium">卡号</Label>
                   <Input value={card.cardNumberMasked ?? ''} readOnly />
                 </FormControl>
 
                 <FormControl>
-                  <Label>户名</Label>
+                  <Label className="text-sm font-medium">户名</Label>
                   <Input value={card.accountName ?? ''} readOnly />
                 </FormControl>
 
@@ -193,7 +193,7 @@ const BankAccountSelectionDef = defineComponent({
                 >
                   使用这张卡
                 </Button>
-              </Card>
+              </div>
             ))}
 
             {/* 添加新卡选项 */}
@@ -236,32 +236,32 @@ const InformationConfirmationDef = defineComponent({
         </Callout>
 
         <FormControl>
-          <Label>保单号</Label>
+          <Label className="text-sm font-medium">保单号</Label>
           <Input value={props.policyNo ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>领取金额</Label>
+          <Label className="text-sm font-medium">领取金额</Label>
           <Input type="number" value={props.withdrawAmount?.toString() ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>领取方式</Label>
+          <Label className="text-sm font-medium">领取方式</Label>
           <Input value={props.withdrawMethod ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>收款账户</Label>
+          <Label className="text-sm font-medium">收款账户</Label>
           <Input value={`${props.bankName ?? ''} ${props.cardNumberMasked ?? ''}`} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>户名</Label>
+          <Label className="text-sm font-medium">户名</Label>
           <Input value={props.accountName ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>预计到账</Label>
+          <Label className="text-sm font-medium">预计到账</Label>
           <Input value={props.estimatedArrival ?? ''} readOnly />
         </FormControl>
 
@@ -313,9 +313,9 @@ const IdentityVerificationDef = defineComponent({
 
         {/* 验证方式选择 */}
         <FormControl>
-          <Label>验证方式</Label>
+          <Label className="text-sm font-medium">验证方式</Label>
           <RadioGroup
-            value={props.verifyMethod}
+            value={props.verifyMethod ?? 'sms'}
             options={[
               { label: '短信验证', value: 'sms' },
               { label: '人脸识别', value: 'face' },
@@ -328,12 +328,12 @@ const IdentityVerificationDef = defineComponent({
         {props.verifyMethod === 'sms' && (
           <>
             <FormControl>
-              <Label>手机号</Label>
+              <Label className="text-sm font-medium">手机号</Label>
               <Input value={props.phoneMasked ?? ''} readOnly />
             </FormControl>
 
             <FormControl>
-              <Label>验证码</Label>
+              <Label className="text-sm font-medium">验证码</Label>
               <Input
                 value={props.verifyCode ?? ''}
                 maxLength={6}
@@ -371,7 +371,7 @@ const IdentityVerificationDef = defineComponent({
         {/* 密码验证（条件显示） */}
         {props.verifyMethod === 'password' && (
           <FormControl>
-            <Label>密码</Label>
+            <Label className="text-sm font-medium">密码</Label>
             <Input
               type="password"
               value={props.verifyCode ?? ''}
@@ -420,22 +420,22 @@ const ApplicationResultDef = defineComponent({
 
         {/* 申请详情 */}
         <FormControl>
-          <Label>领取金额</Label>
+          <Label className="text-sm font-medium">领取金额</Label>
           <Input type="number" value={props.withdrawAmount?.toString() ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>预计到账</Label>
+          <Label className="text-sm font-medium">预计到账</Label>
           <Input value={props.estimatedArrival ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>收款账户</Label>
+          <Label className="text-sm font-medium">收款账户</Label>
           <Input value={`${props.bankName ?? ''} ${props.cardNumberMasked ?? ''}`} readOnly />
         </FormControl>
 
         <FormControl>
-          <Label>申请编号</Label>
+          <Label className="text-sm font-medium">申请编号</Label>
           <Input value={props.applicationNo ?? ''} readOnly />
         </FormControl>
 
