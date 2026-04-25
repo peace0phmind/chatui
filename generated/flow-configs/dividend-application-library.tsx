@@ -40,7 +40,7 @@ const WelcomePolicyQueryDef = defineComponent({
 
         <FormControl>
           <Label>可领取金额</Label>
-          <Input type="number" value={props.availableAmount?.toString()} readOnly />
+          <Input type="number" value={props.availableAmount?.toString() ?? ''} readOnly />
         </FormControl>
 
         <FormControl>
@@ -91,6 +91,15 @@ const AmountConfirmationDef = defineComponent({
             type="number"
             value={props.withdrawAmount?.toString() ?? ''}
             placeholder="请输入领取金额"
+            onChange={(e) => {
+              const newAmount = parseFloat(e.target.value) || 0;
+              window.dispatchEvent(new CustomEvent('openui-action', {
+                detail: {
+                  type: 'update_props',
+                  props: { withdrawAmount: newAmount }
+                }
+              }));
+            }}
           />
         </FormControl>
 
@@ -329,6 +338,14 @@ const IdentityVerificationDef = defineComponent({
                 value={props.verifyCode ?? ''}
                 maxLength={6}
                 placeholder="请输入6位验证码"
+                onChange={(e) => {
+                  window.dispatchEvent(new CustomEvent('openui-action', {
+                    detail: {
+                      type: 'update_props',
+                      props: { verifyCode: e.target.value }
+                    }
+                  }));
+                }}
               />
             </FormControl>
 
@@ -359,6 +376,14 @@ const IdentityVerificationDef = defineComponent({
               type="password"
               value={props.verifyCode ?? ''}
               placeholder="请输入您的账户密码"
+              onChange={(e) => {
+                window.dispatchEvent(new CustomEvent('openui-action', {
+                  detail: {
+                    type: 'update_props',
+                    props: { verifyCode: e.target.value }
+                  }
+                }));
+              }}
             />
           </FormControl>
         )}
