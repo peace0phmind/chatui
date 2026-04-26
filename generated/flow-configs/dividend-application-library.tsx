@@ -1,6 +1,7 @@
 import { defineComponent, createLibrary, Library } from '@openuidev/react-lang';
 import { z } from 'zod';
 import { DividendApplicationSchemas } from './dividend-application-schemas';
+import { Fragment } from 'react';
 
 // Import OpenUI built-in components
 import { Card, Input, FormControl, Label, Select, TextArea, Button, CheckBoxGroup, RadioGroup, Callout } from '@openuidev/react-ui';
@@ -30,22 +31,39 @@ const WelcomePolicyQueryDef = defineComponent({
         {/* 保单信息卡片 */}
         <FormControl>
           <Label className="text-sm font-medium">保单号</Label>
-          <Input value={props.policyNo ?? ''} readOnly />
+          <Input value={props.policyNo ?? ''} onChange={(e) => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { policyNo: e.target.value } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">产品名称</Label>
-          <Input value={props.productName ?? ''} readOnly />
+          <Input value={props.productName ?? ''} onChange={(e) => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { productName: e.target.value } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">可领取金额</Label>
-          <Input type="number" value={props.availableAmount?.toString() ?? ''} readOnly />
+          <Input type="number" value={props.availableAmount?.toString() ?? ''} onChange={(e) => {
+            const newAmount = parseFloat(e.target.value) || 0;
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { availableAmount: newAmount } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">保单状态</Label>
-          <Input value={props.policyStatus ?? ''} readOnly />
+          <Input value={props.policyStatus ?? ''} onChange={(e) => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { policyStatus: e.target.value } }
+            }));
+          }} />
         </FormControl>
 
         {/* 快捷选项按钮 */}
@@ -107,7 +125,12 @@ const AmountConfirmationDef = defineComponent({
         {props.withdrawAmount && props.availableAmount && (
           <FormControl>
             <Label className="text-sm font-medium">领取后剩余</Label>
-            <Input type="number" value={(props.availableAmount - props.withdrawAmount).toString()} readOnly />
+            <Input type="number" value={(props.availableAmount - props.withdrawAmount).toString()} onChange={(e) => {
+              const remaining = parseFloat(e.target.value) || 0;
+              window.dispatchEvent(new CustomEvent('openui-action', {
+                detail: { type: 'update_props', props: { withdrawAmount: props.availableAmount - remaining } }
+              }));
+            }} />
           </FormControl>
         )}
 
@@ -149,6 +172,11 @@ const BankAccountSelectionDef = defineComponent({
   component: ({ props, renderNode }) => {
     return (
       <Card>
+        {/* 提示消息 */}
+        <Callout title="提示" type="info">
+          请选择收款方式
+        </Callout>
+
         {/* 领取方式选择 */}
         <FormControl>
           <Label className="text-sm font-medium">领取方式</Label>
@@ -166,20 +194,38 @@ const BankAccountSelectionDef = defineComponent({
           <>
             {/* 已有银行卡列表 */}
             {props.bankCards?.map((card, index) => (
-              <div key={index} className="p-4 border rounded-lg mb-3">
+              <Fragment key={index}>
                 <FormControl>
                   <Label className="text-sm font-medium">银行名称</Label>
-                  <Input value={card.bankName ?? ''} readOnly />
+                  <Input value={card.bankName ?? ''} onChange={(e) => {
+                    const updatedCards = [...(props.bankCards || [])];
+                    updatedCards[index] = { ...updatedCards[index], bankName: e.target.value };
+                    window.dispatchEvent(new CustomEvent('openui-action', {
+                      detail: { type: 'update_props', props: { bankCards: updatedCards } }
+                    }));
+                  }} />
                 </FormControl>
 
                 <FormControl>
                   <Label className="text-sm font-medium">卡号</Label>
-                  <Input value={card.cardNumberMasked ?? ''} readOnly />
+                  <Input value={card.cardNumberMasked ?? ''} onChange={(e) => {
+                    const updatedCards = [...(props.bankCards || [])];
+                    updatedCards[index] = { ...updatedCards[index], cardNumberMasked: e.target.value };
+                    window.dispatchEvent(new CustomEvent('openui-action', {
+                      detail: { type: 'update_props', props: { bankCards: updatedCards } }
+                    }));
+                  }} />
                 </FormControl>
 
                 <FormControl>
                   <Label className="text-sm font-medium">户名</Label>
-                  <Input value={card.accountName ?? ''} readOnly />
+                  <Input value={card.accountName ?? ''} onChange={(e) => {
+                    const updatedCards = [...(props.bankCards || [])];
+                    updatedCards[index] = { ...updatedCards[index], accountName: e.target.value };
+                    window.dispatchEvent(new CustomEvent('openui-action', {
+                      detail: { type: 'update_props', props: { bankCards: updatedCards } }
+                    }));
+                  }} />
                 </FormControl>
 
                 <Button
@@ -193,7 +239,7 @@ const BankAccountSelectionDef = defineComponent({
                 >
                   使用这张卡
                 </Button>
-              </div>
+              </Fragment>
             ))}
 
             {/* 添加新卡选项 */}
@@ -237,32 +283,58 @@ const InformationConfirmationDef = defineComponent({
 
         <FormControl>
           <Label className="text-sm font-medium">保单号</Label>
-          <Input value={props.policyNo ?? ''} readOnly />
+          <Input value={props.policyNo ?? ''} onChange={(e) => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { policyNo: e.target.value } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">领取金额</Label>
-          <Input type="number" value={props.withdrawAmount?.toString() ?? ''} readOnly />
+          <Input type="number" value={props.withdrawAmount?.toString() ?? ''} onChange={(e) => {
+            const newAmount = parseFloat(e.target.value) || 0;
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { withdrawAmount: newAmount } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">领取方式</Label>
-          <Input value={props.withdrawMethod ?? ''} readOnly />
+          <Input value={props.withdrawMethod ?? ''} onChange={(e) => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { withdrawMethod: e.target.value } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">收款账户</Label>
-          <Input value={`${props.bankName ?? ''} ${props.cardNumberMasked ?? ''}`} readOnly />
+          <Input value={`${props.bankName ?? ''} ${props.cardNumberMasked ?? ''}`} onChange={(e) => {
+            const parts = e.target.value.split(' ');
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { bankName: parts[0] ?? '', cardNumberMasked: parts.slice(1).join(' ') ?? '' } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">户名</Label>
-          <Input value={props.accountName ?? ''} readOnly />
+          <Input value={props.accountName ?? ''} onChange={(e) => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { accountName: e.target.value } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">预计到账</Label>
-          <Input value={props.estimatedArrival ?? ''} readOnly />
+          <Input value={props.estimatedArrival ?? ''} onChange={(e) => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { estimatedArrival: e.target.value } }
+            }));
+          }} />
         </FormControl>
 
         {/* 快捷选项按钮 */}
@@ -329,7 +401,11 @@ const IdentityVerificationDef = defineComponent({
           <>
             <FormControl>
               <Label className="text-sm font-medium">手机号</Label>
-              <Input value={props.phoneMasked ?? ''} readOnly />
+              <Input value={props.phoneMasked ?? ''} onChange={(e) => {
+                window.dispatchEvent(new CustomEvent('openui-action', {
+                  detail: { type: 'update_props', props: { phoneMasked: e.target.value } }
+                }));
+              }} />
             </FormControl>
 
             <FormControl>
@@ -421,22 +497,40 @@ const ApplicationResultDef = defineComponent({
         {/* 申请详情 */}
         <FormControl>
           <Label className="text-sm font-medium">领取金额</Label>
-          <Input type="number" value={props.withdrawAmount?.toString() ?? ''} readOnly />
+          <Input type="number" value={props.withdrawAmount?.toString() ?? ''} onChange={(e) => {
+            const newAmount = parseFloat(e.target.value) || 0;
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { withdrawAmount: newAmount } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">预计到账</Label>
-          <Input value={props.estimatedArrival ?? ''} readOnly />
+          <Input value={props.estimatedArrival ?? ''} onChange={(e) => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { estimatedArrival: e.target.value } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">收款账户</Label>
-          <Input value={`${props.bankName ?? ''} ${props.cardNumberMasked ?? ''}`} readOnly />
+          <Input value={`${props.bankName ?? ''} ${props.cardNumberMasked ?? ''}`} onChange={(e) => {
+            const parts = e.target.value.split(' ');
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { bankName: parts[0] ?? '', cardNumberMasked: parts.slice(1).join(' ') ?? '' } }
+            }));
+          }} />
         </FormControl>
 
         <FormControl>
           <Label className="text-sm font-medium">申请编号</Label>
-          <Input value={props.applicationNo ?? ''} readOnly />
+          <Input value={props.applicationNo ?? ''} onChange={(e) => {
+            window.dispatchEvent(new CustomEvent('openui-action', {
+              detail: { type: 'update_props', props: { applicationNo: e.target.value } }
+            }));
+          }} />
         </FormControl>
 
         {/* 快捷选项按钮 */}
