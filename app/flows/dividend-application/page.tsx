@@ -51,6 +51,12 @@ export default function DividendApplicationPage() {
 
       const { type, interfaceName, params, nextForm, formData } = event.detail;
 
+      // Don't process actions while AI is streaming
+      if (status !== 'ready') {
+        console.log('AI is busy, skipping action');
+        return;
+      }
+
       if (type === 'call_mcp_interface') {
         // MCP interface call
         console.log('Calling MCP interface:', interfaceName);
@@ -99,6 +105,10 @@ export default function DividendApplicationPage() {
         console.log('Form data:', formData);
         const fullMessage = `${message}\n\n表单数据：${JSON.stringify(formData, null, 2)}`;
         sendMessage({ text: fullMessage });
+      } else if (type === 'update_props') {
+        // Local state update - no message sending
+        console.log('Updating local props:', event.detail.props);
+        // This is handled by OpenUI internally, no action needed here
       }
     };
 
@@ -106,7 +116,7 @@ export default function DividendApplicationPage() {
     return () => {
       window.removeEventListener('openui-action', handleOpenUIAction as EventListener);
     };
-  }, [sendMessage]);
+  }, [sendMessage, status]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -161,30 +171,61 @@ export default function DividendApplicationPage() {
       <div className="flex-1 max-w-4xl mx-auto w-full px-4 py-6 overflow-y-auto">
         {/* Messages */}
         <div className="space-y-4 mb-4">
-          {messages.map((message) => {
+          {messages.map((message, index) => {
             // Extract text content from message parts
             const textContent = message.parts
               .filter((part: any) => part.type === 'text')
               .map((part: any) => part.text)
               .join('');
 
+            // Use combination of id and index to ensure unique key
+            const uniqueKey = `${message.id}-${index}`;
+
+            // Split textContent into conversation text and OpenUI code
+            // OpenUI code starts with "root = " line
+            const lines = textContent.split('\n');
+            const conversationLines = [];
+            const openuiLines = [];
+            let foundOpenUI = false;
+
+            for (const line of lines) {
+              if (line.trim().startsWith('root =') || foundOpenUI) {
+                foundOpenUI = true;
+                openuiLines.push(line);
+              } else {
+                conversationLines.push(line);
+              }
+            }
+
+            const conversationText = conversationLines.join('\n').trim();
+            const openuiCode = openuiLines.join('\n');
+
             return (
-              <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div key={uniqueKey} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`${message.role === 'user' ? 'max-w-[80%] bg-blue-500 text-white' : 'w-full bg-gray-50'} rounded-lg p-4`}>
                   {message.role === 'user' ? (
                     <p className="whitespace-pre-wrap">{textContent}</p>
                   ) : (
                     <>
+                      {/* Show conversation text first */}
+                      {conversationText && (
+                        <div className="mb-4">
+                          <p className="whitespace-pre-wrap text-gray-700">{conversationText}</p>
+                        </div>
+                      )}
                       {/* Debug log: show LLM response */}
                       {console.log('=== LLM Response ===')}
                       {console.log(textContent)}
                       {console.log('===================')}
-                      <Renderer
-                        response={textContent}
-                        library={DividendApplicationLibrary}
-                        isStreaming={isLoading && message === messages[messages.length - 1]}
-                        onAction={handleAction}
-                      />
+                      {/* Then render OpenUI components */}
+                      {openuiCode && (
+                        <Renderer
+                          response={openuiCode}
+                          library={DividendApplicationLibrary}
+                          isStreaming={isLoading && message === messages[messages.length - 1]}
+                          onAction={handleAction}
+                        />
+                      )}
                     </>
                   )}
                 </div>
